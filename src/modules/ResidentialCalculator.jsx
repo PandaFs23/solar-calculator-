@@ -41,28 +41,38 @@ const ADVANCED_DEFAULTS = {
   battEff: BATT_EFF, battUtil: BATT_UTIL, solarHourShare: SOLAR_HOUR_SHARE,
 };
 
+const surface = {
+  minWidth: 0, padding: 24, borderRadius: 20, border: `1px solid ${C.line}`,
+  background: `linear-gradient(180deg, ${C.cell}55, transparent 280px), ${C.slate}`,
+  boxShadow: `0 12px 32px ${C.night}33`,
+};
+const labelStyle = { fontSize: 12, fontWeight: 600, letterSpacing: 1.6, color: C.gold };
+const divider = { ...labelStyle, borderTop: `1px solid ${C.line}`, paddingTop: 24, margin: "28px 0 18px" };
+const inset = { padding: "clamp(14px, 3vw, 22px)", borderRadius: 14, background: `${C.night}99`, border: `1px solid ${C.line}` };
+const chartTooltip = { background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, color: C.text, fontSize: 13 };
+
 // Compact number-with-label input for the advanced-only site inputs.
 function SiteInput({ label, value, onChange }) {
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <span style={{ fontSize: 11, color: C.dim }}>{label}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0, justifyContent: "space-between" }}>
+      <span style={{ fontSize: 13.5, color: C.dim }}>{label}</span>
       <input type="number" min={0} value={value || ""} placeholder="0"
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", minHeight: 44, fontSize: 15, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
     </label>
   );
 }
 function ConstInput({ label, value, step, min, max, decimals, onChange }) {
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <span style={{ fontSize: 11, color: C.dim }}>{label}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0, justifyContent: "space-between" }}>
+      <span style={{ fontSize: 13.5, color: C.dim }}>{label}</span>
       <input type="number" step={step} min={min} max={max}
         value={typeof value === "number" ? value.toFixed(decimals) : value}
         onChange={(e) => {
           const v = Number(e.target.value);
           if (!isNaN(v)) onChange(Math.max(min, Math.min(max, v)));
         }}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", minHeight: 44, fontSize: 15, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
     </label>
   );
 }
@@ -518,29 +528,35 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
         { label: "PAYBACK", value: r.payback > 0 ? `${fmt(r.payback, 1)} yrs` : "—", color: C.green },
         { label: "25-YR", value: `$${fmt(r.savings25)}`, color: C.green },
       ]} />
-      <div className="app-screen" style={{ maxWidth: 1040, margin: "0 auto", padding: "0 20px 64px" }}>
-        <h1 style={{ fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 700, margin: "4px 0 8px", lineHeight: 1.15 }}>
-          From utility bill to rooftop array
-        </h1>
-        <p style={{ color: C.dim, maxWidth: 620, margin: "0 0 20px", fontSize: 15, lineHeight: 1.6 }}>
-          Enter your utility and usage details below. Existing solar and batteries are factored in so the new system covers only what's left.
-        </p>
-
-        {/* save report bar */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-          <input type="text" value={customerName} placeholder="Customer name (for the report)"
-            onChange={(e) => setCustomerName(e.target.value)}
-            style={{ flex: "1 1 220px", maxWidth: 320, background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "9px 12px", fontSize: 14, fontFamily: "inherit" }} />
-          <button onClick={() => window.print()}
-            style={{
-              display: "flex", alignItems: "center", gap: 8, padding: "9px 18px", borderRadius: 8,
-              background: C.gold, border: "none", color: C.night, fontFamily: "inherit",
-              fontSize: 14, fontWeight: 700, cursor: "pointer",
-            }}>
-            <Printer size={16} /> Save PDF report
-          </button>
-          <span className="mono" style={{ fontSize: 11, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
-        </div>
+      <div className="app-screen" style={{ fontSize: 14, lineHeight: 1.5, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere", maxWidth: 1040, margin: "0 auto", padding: "0 20px 72px" }}>
+        <header className="reveal" style={{ margin: "12px 0 24px" }}>
+          <span className="mono" style={{ ...labelStyle, display: "inline-block", background: C.goldSoft, border: `1px solid ${C.gold}44`, borderRadius: 99, padding: "5px 12px" }}>
+            RESIDENTIAL DESIGN
+          </span>
+          <h1 className="text-gradient" style={{
+            width: "fit-content", fontSize: "clamp(32px, 4vw, 46px)", fontWeight: 700, letterSpacing: "-0.04em",
+            margin: "14px 0 10px", lineHeight: 1.1, textWrap: "balance",
+            backgroundImage: `linear-gradient(110deg, ${C.text} 33%, ${C.gold})`,
+            backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+          }}>
+            From utility bill to rooftop array
+          </h1>
+          <p style={{ color: C.dim, margin: "0 0 22px", fontSize: 15, lineHeight: 1.6 }}>Size your new array from your utility bill, accounting for existing solar and battery storage.</p>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <input type="text" value={customerName} placeholder="Customer name (for the report)"
+              onChange={(e) => setCustomerName(e.target.value)}
+              style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 360, height: 46, background: `${C.slate}99`, color: C.text, border: `1px solid ${C.line}`, borderRadius: 12, padding: "0 16px", fontSize: 15, fontFamily: "inherit" }} />
+            <button className="lift" onClick={() => window.print()}
+              style={{
+                display: "flex", justifyContent: "center", alignItems: "center", gap: 9, padding: "0 20px", minHeight: 46, borderRadius: 12,
+                background: `linear-gradient(115deg, ${C.gold} 25%, ${C.copper})`, boxShadow: `0 6px 20px ${C.gold}22`,
+                border: "none", color: C.night, fontFamily: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer",
+              }}>
+              <Printer size={17} /> Save PDF report
+            </button>
+            <span style={{ fontSize: 14, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
+          </div>
+        </header>
 
         {/* Basic / Advanced view pill */}
         <div role="tablist" aria-label="Detail level" style={{ display: "inline-flex", gap: 3, padding: 3, border: `1px solid ${C.line}`, borderRadius: 999, background: C.slate, marginBottom: 20 }}>
@@ -548,7 +564,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
             <button key={m} role="tab" aria-selected={viewMode === m} onClick={() => setViewMode(m)}
               style={{
                 display: "flex", alignItems: "center", gap: 6,
-                padding: "6px 14px", fontSize: 12.5, fontFamily: "inherit", fontWeight: 600, cursor: "pointer",
+                padding: "10px 18px", minHeight: 44, fontSize: 13.5, fontFamily: "inherit", fontWeight: 600, cursor: "pointer",
                 background: viewMode === m ? C.goldSoft : "transparent",
                 color: viewMode === m ? C.gold : C.dim,
                 border: `1px solid ${viewMode === m ? C.gold : "transparent"}`,
@@ -559,11 +575,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
           ))}
         </div>
 
-        <div style={{ display: "grid", gap: 24 }}>
-          <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+        <div style={{ display: "grid", gap: 28, gridTemplateColumns: "minmax(0, 1fr)" }}>
+          <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
 
             {/* ---- inputs ---- */}
-            <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+            <div className="reveal" style={{ ...surface, "--d": "60ms" }}>
+              <h2 className="mono" style={{ ...labelStyle, margin: "0 0 20px" }}>SITE & UTILITY</h2>
               <Field label="Property address" hint="Type to see address suggestions — picking one pulls a year of measured solar data for the exact site">
                 <div style={{ position: "relative" }}>
                   <div style={{ display: "flex", gap: 8 }}>
@@ -574,7 +591,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                       style={{ flex: 1, background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "9px 12px", fontSize: 14, fontFamily: "inherit", minWidth: 0 }} />
                     <button onClick={lookupAddress} disabled={geoState === "loading"}
                       style={{
-                        display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8,
+                        display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "9px 14px", borderRadius: 10,
                         background: C.goldSoft, border: `1px solid ${C.gold}`, color: C.gold,
                         fontFamily: "inherit", fontSize: 13.5, fontWeight: 500, cursor: geoState === "loading" ? "wait" : "pointer", whiteSpace: "nowrap",
                       }}>
@@ -594,7 +611,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                             display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left",
                             padding: "9px 12px", background: "transparent", border: "none",
                             borderTop: i > 0 ? `1px solid ${C.line}` : "none",
-                            color: C.text, fontSize: 13, fontFamily: "inherit", cursor: "pointer",
+                            color: C.text, fontSize: 13.5, fontFamily: "inherit", cursor: "pointer",
                           }}
                           onMouseEnter={(e) => e.currentTarget.style.background = C.goldSoft}
                           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}>
@@ -606,14 +623,14 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                   )}
                 </div>
                 {geoMsg && (
-                  <div className="mono" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.6, color: geoState === "done" ? C.green : geoState === "error" ? C.copper : C.dim }}>
+                  <div className="mono" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.6, color: geoState === "done" ? C.green : geoState === "error" ? C.copper : C.dim }}>
                     {geoMsg}
                   </div>
                 )}
                 {sitePos && geoState === "done" && (
                   <div style={{ marginTop: 10 }}>
                     <AerialView la={sitePos.la} lo={sitePos.lo} />
-                    <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginTop: 4 }}>Roof view of the located property — check orientation and shading before finalizing panel count</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>Roof view of the located property — check orientation and shading before finalizing panel count</div>
                     {propType?.propertyType === "commercial" && !suppressedAddresses?.has(propType.addr) && (
                       <ModeSuggestionBanner osmLabel={propType.osmLabel} targetMode="commercial"
                         onSwitch={() => { suppressAddress?.(propType.addr); onSwitchMode?.("commercial"); }}
@@ -625,7 +642,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
 
               <Field label="Where are you located? (state)">
                 <select value={stateSel} onChange={(e) => pickState(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {STATES.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
               </Field>
@@ -634,12 +651,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
 
               <Field label="Power company in your area">
                 <select value={utilityId} onChange={(e) => pickUtility(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {UTILITIES.filter((u) => u.st === stateSel || u.id === "custom").map((u) => (
                     <option key={u.id} value={u.id}>{u.name} — {u.region}</option>
                   ))}
                 </select>
-                <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
                   est. ${rate.toFixed(2)}/kWh · {r.effectiveSunHrs.toFixed(1)} sun hrs/day
                   <br />
                   Irradiance:{" "}
@@ -661,6 +678,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 </div>
               </Field>
 
+              <h2 className="mono" style={divider}>USAGE & BILLING</h2>
               {/* ---- Advanced-only: measured 12-month usage, alongside the
                      utility it came from. Switching to Advanced is what
                      reveals it; Basic runs on the single annual figure. ---- */}
@@ -688,30 +706,30 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 </div>
                 {inputMode === "bill" && (
                   <>
-                    <div style={{ fontSize: 13, color: C.dim, marginBottom: 8 }}>Total monthly utility bill — usage is estimated from your utility's rate</div>
+                    <div style={{ fontSize: 13.5, color: C.dim, marginBottom: 8 }}>Total monthly utility bill — usage is estimated from your utility's rate</div>
                     <NumInput prefix="$" value={bill} min={10} max={2000} step={5} onChange={setBill} />
                     <Slider value={bill} min={50} max={1000} step={5} onChange={setBill} />
                   </>
                 )}
                 {inputMode === "kwh" && (
                   <>
-                    <div style={{ fontSize: 13, color: C.dim, marginBottom: 8 }}>Total usage for the year (kWh) — the most accurate way to size a system</div>
+                    <div style={{ fontSize: 13.5, color: C.dim, marginBottom: 8 }}>Total usage for the year (kWh) — the most accurate way to size a system</div>
                     <NumInput prefix="kWh" value={annualKwh} min={1000} max={50000} step={100} onChange={setAnnualKwh} />
                     <Slider value={annualKwh} min={2000} max={30000} step={100} onChange={setAnnualKwh} />
-                    <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 8 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8 }}>
                       ≈ ${fmt(r.estMonthlyBill)}/mo at ${rate.toFixed(2)}/kWh
                     </div>
                   </>
                 )}
                 {inputMode === "loads" && (
-                  <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 13.5, color: C.dim, lineHeight: 1.6 }}>
                     Usage builds from the <span style={{ color: C.gold }}>Household Loads</span> table below — mark everything the home runs as "Now".
-                    <div className="mono" style={{ fontSize: 11.5, color: C.gold, marginTop: 8 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.gold, marginTop: 8 }}>
                       Current total from loads: {fmt(r.annualUsage)} kWh/yr ≈ ${fmt(r.estMonthlyBill)}/mo
                     </div>
                   </div>
                 )}
-                <div style={{ marginTop: 12, padding: "10px 12px", background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 12.5, color: C.dim, lineHeight: 1.6 }}>
+                <div style={{ marginTop: 12, padding: "10px 12px", background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 13.5, color: C.dim, lineHeight: 1.6 }}>
                   Find it fast:{" "}
                   {utility.link ? (
                     <a href={utility.link} target="_blank" rel="noopener noreferrer" style={{ color: C.gold, textDecoration: "underline" }}>{utility.linkLabel}</a>
@@ -724,12 +742,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
 
               <Field label="Rate schedule" hint={(getSchedules(utility).find((x) => x.id === scheduleId) || {}).note || "Pick the customer's plan — or set a custom rate below"}>
                 <select value={scheduleId} onChange={(e) => pickSchedule(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {getSchedules(utility).map((sch) => (
                     <option key={sch.id} value={sch.id}>{sch.name}{sch.rate != null ? ` — ~$${sch.rate.toFixed(2)}/kWh` : ""}</option>
                   ))}
                 </select>
-                <div className="mono" style={{ fontSize: 11, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
                   Rate schedule lookup:{" "}
                   <a href="https://apps.openei.org/USURDB/" target="_blank" rel="noopener noreferrer" style={{ color: C.gold, textDecoration: "underline" }}>OpenEI rate database</a>
                   {" · "}
@@ -769,7 +787,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 {existSizeBasis === "kw" ? (
                   <Field label={`Existing system size: ${existKw.toFixed(1)} kW`} hint="From the original install docs or inverter monitoring app">
                     <Slider value={existKw} min={1} max={20} step={0.5} onChange={setExistKw} />
-                    <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 6 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 6 }}>
                       ≈ {r.existPanels} panels at {existPanelW} W each
                     </div>
                   </Field>
@@ -780,8 +798,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                       <MiniInput label="NUMBER OF PANELS" value={existPanelCount} min={1} max={200} step={1} onChange={setExistPanelCount} />
                       {existPanelProd ? (
                         <div>
-                          <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginBottom: 3 }}>WATTS PER PANEL</div>
-                          <div className="mono" style={{ fontSize: 13, color: C.green, padding: "5px 8px", border: `1px dashed ${C.line}`, borderRadius: 6, width: 78, boxSizing: "border-box" }}>
+                          <div className="mono" style={{ fontSize: 12, color: C.dim, marginBottom: 3 }}>WATTS PER PANEL</div>
+                          <div className="mono" style={{ fontSize: 13.5, color: C.green, padding: "5px 8px", border: `1px dashed ${C.line}`, borderRadius: 6, width: 78, boxSizing: "border-box" }}>
                             {existPanelW} W
                           </div>
                           <div className="mono" style={{ fontSize: 10, color: C.dim, marginTop: 3 }}>from model</div>
@@ -790,7 +808,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                         <MiniInput label="WATTS PER PANEL" value={existPanelWCustom} min={50} max={800} step={5} onChange={setExistPanelWCustom} />
                       )}
                     </div>
-                    <div className="mono" style={{ fontSize: 11.5, color: C.green, marginTop: 8, lineHeight: 1.6 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.green, marginTop: 8, lineHeight: 1.6 }}>
                       = {effExistKw.toFixed(2)} kW DC on {existInverter.name ? existInverter.name.toLowerCase() : "the selected"} setup
                     </div>
                   </Field>
@@ -798,7 +816,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 <Field label="Existing panel model"
                   hint="Record the actual panels on the roof — includes older & discontinued models. Leave it on “Not sure / generic” and you can type the wattage yourself above.">
                   <select value={existPanelProdId} onChange={(e) => setExistPanelProdId(e.target.value)}
-                    style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                    style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                     <option value="">Not sure / generic</option>
                     <optgroup label="Current products">
                       {PANEL_PRODUCTS.map((p) => (
@@ -817,7 +835,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                     </optgroup>
                   </select>
                   {existPanelProd && (
-                    <div className="mono" style={{ fontSize: 11.5, color: C.green, marginTop: 4, lineHeight: 1.55 }}>{existPanelProd.note}</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.green, marginTop: 4, lineHeight: 1.55 }}>{existPanelProd.note}</div>
                   )}
                 </Field>
                 <Field label="Inverter architecture">
@@ -830,7 +848,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 </Field>
                 <Field label="Existing inverter model" hint="Optional — record the actual inverter (incl. legacy & discontinued). A specific model overrides the architecture above and sets the existing-production derate.">
                   <select value={existInvProdId} onChange={(e) => setExistInvProdId(e.target.value)}
-                    style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                    style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                     <option value="">Use architecture above</option>
                     {existingInverterOptions.map((g) => (
                       <optgroup key={g.label} label={g.label}>
@@ -839,7 +857,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                     ))}
                   </select>
                   {existInvProd && (
-                    <div className="mono" style={{ fontSize: 11.5, color: C.green, marginTop: 4, lineHeight: 1.55 }}>{existInvProd.note}</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.green, marginTop: 4, lineHeight: 1.55 }}>{existInvProd.note}</div>
                   )}
                 </Field>
                 <Field label={`System age: ${existAge} yrs`} hint="Panels lose ~0.5% output per year">
@@ -848,7 +866,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 <Field label="Known annual production (kWh)" hint="Optional — from Enphase/SolarEdge monitoring or the uploaded NEM statement. Leave 0 to estimate.">
                   <NumInput prefix="kWh" value={existProdOverride ?? 0} min={0} max={40000} step={100}
                     onChange={(v) => setExistProdOverride(v > 0 ? v : null)} />
-                  <div className="mono" style={{ fontSize: 11.5, color: C.green, marginTop: 4 }}>
+                  <div className="mono" style={{ fontSize: 12, color: C.green, marginTop: 4 }}>
                     Existing production: {fmt(r.existProd)} kWh/yr ({fmt(r.existOffsetPct)}% of usage)
                     {activeAddSystems.length > 0 && (
                       <> — includes {activeAddSystems.length} additional tracked system{activeAddSystems.length > 1 ? "s" : ""}</>
@@ -894,7 +912,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                       <>
                         <Field label="Battery product" hint={battProd.note}>
                           <select value={battProdId} onChange={(e) => setBattProdId(e.target.value)}
-                            style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                            style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                             {BATTERY_PRODUCTS.map((p) => (
                               <option key={p.id} value={p.id}>{p.name} — {p.unitKwh} kWh / {p.unitKw} kW (~${p.price.toLocaleString()}/unit)</option>
                             ))}
@@ -913,7 +931,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                         <Field label="Existing battery model" hint="Pick the installed battery to record its specs and per-unit capacity — or leave generic and type the kWh per unit below.">
                           <select value={existBattProdId}
                             onChange={(e) => { const id = e.target.value; setExistBattProdId(id); const bp = ALL_BATTERY_PRODUCTS.find((p) => p.id === id); if (bp) setExistBattUnitKwh(bp.unitKwh); }}
-                            style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                            style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                             <option value="">Not sure / generic</option>
                             <optgroup label="Current products">
                               {BATTERY_PRODUCTS.map((p) => (
@@ -932,7 +950,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                             </optgroup>
                           </select>
                           {existBattProd && (
-                            <div className="mono" style={{ fontSize: 11.5, color: C.teal, marginTop: 4, lineHeight: 1.55 }}>{existBattProd.note}</div>
+                            <div className="mono" style={{ fontSize: 12, color: C.teal, marginTop: 4, lineHeight: 1.55 }}>{existBattProd.note}</div>
                           )}
                         </Field>
                         <Field label={`Existing storage: ${existBattUnits} × ${existBattUnitSize} kWh = ${effBattKwh.toFixed(1)} kWh`}
@@ -941,8 +959,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                             <MiniInput label="HOW MANY BATTERIES" value={existBattUnits} min={1} max={12} step={1} onChange={setExistBattUnits} />
                             {existBattProd ? (
                               <div>
-                                <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginBottom: 3 }}>kWh PER UNIT</div>
-                                <div className="mono" style={{ fontSize: 13, color: C.teal, padding: "5px 8px", border: `1px dashed ${C.line}`, borderRadius: 6, width: 78, boxSizing: "border-box" }}>
+                                <div className="mono" style={{ fontSize: 12, color: C.dim, marginBottom: 3 }}>kWh PER UNIT</div>
+                                <div className="mono" style={{ fontSize: 13.5, color: C.teal, padding: "5px 8px", border: `1px dashed ${C.line}`, borderRadius: 6, width: 78, boxSizing: "border-box" }}>
                                   {existBattProd.unitKwh}
                                 </div>
                                 <div className="mono" style={{ fontSize: 10, color: C.dim, marginTop: 3 }}>from model</div>
@@ -956,13 +974,13 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                               <Toggle key={n} active={existBattUnits === n} onClick={() => setExistBattUnits(n)} color={C.teal} small>{n} unit{n > 1 ? "s" : ""}</Toggle>
                             ))}
                           </div>
-                          <div className="mono" style={{ fontSize: 11.5, color: C.teal, marginTop: 10 }}>
+                          <div className="mono" style={{ fontSize: 12, color: C.teal, marginTop: 10 }}>
                             Total usable storage on site: {effBattKwh.toFixed(1)} kWh
                           </div>
                         </Field>
                       </>
                     )}
-                    <div className="mono" style={{ fontSize: 11.5, color: C.teal, lineHeight: 1.8 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.teal, lineHeight: 1.8 }}>
                       Backup: ~{fmt(r.backupHours)} hrs at avg load · shifts {fmt(r.shiftable)} kWh/yr of surplus
                       <br />Self-consumption value: ~${fmt(r.battSavings)}/yr vs exporting at ${EXPORT_RATE.toFixed(2)}/kWh
                       {battMode === "new" && <><br />Adds ${fmt(r.battCost)} to system cost (before 30% ITC)</>}
@@ -971,6 +989,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 )}
               </div>
 
+              <h2 className="mono" style={divider}>ARRAY SIZING</h2>
               <Field label="Size the system by" hint="Energy sizes the array to cover your kWh usage. Power lets you dial in a target wattage directly — the panel below compares both.">
                 <div style={{ display: "flex", gap: 8 }}>
                   <Toggle active={sizingBasis === "energy"} onClick={() => { setSizingBasis("energy"); setPanels(null); }}>Energy · kWh usage</Toggle>
@@ -984,7 +1003,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                   <Slider value={targetKw} min={1} max={20} step={0.5} onChange={(v) => { setTargetKw(v); setPanels(null); }} />
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                     <button onClick={() => { setTargetKw(Math.round(r.sizeEnergy.kw * 2) / 2); setPanels(null); }}
-                      style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                       Match my usage ({fmt(r.sizeEnergy.kw, 1)} kW)
                     </button>
                   </div>
@@ -997,16 +1016,17 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                   <Slider value={r.nPanels} min={0} max={Math.max(48, r.autoPanels + 12)} step={1} onChange={(v) => setPanels(v)} />
                   {panels !== null && (
                     <button onClick={() => setPanels(null)}
-                      style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                      style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                       Reset to auto size
                     </button>
                   )}
                 </Field>
               )}
 
+              <h2 className="mono" style={divider}>EQUIPMENT</h2>
               <Field label="Panel product" hint={panelProd.note}>
                 <select value={panelProdId} onChange={(e) => setPanelProdId(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {[...new Set(PANEL_PRODUCTS.map((p) => p.mfr))].map((m) => (
                     <optgroup key={m} label={m}>
                       {PANEL_PRODUCTS.filter((p) => p.mfr === m).map((p) => (
@@ -1041,7 +1061,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
 
               <Field label="Inverter system (new array)" hint={invProd.note}>
                 <select value={invProdId} onChange={(e) => setInvProdId(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {newInverterOptions.map((g) => (
                     <optgroup key={g.label} label={g.label}>
                       {g.items.map((p) => (
@@ -1050,7 +1070,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                     </optgroup>
                   ))}
                 </select>
-                <div className="mono" style={{ fontSize: 11, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
                   Grouped by brand · {newInvCount} model{newInvCount === 1 ? "" : "s"}
                   {newInvArch !== "all" && ` matching ${INVERTERS.find((i) => i.id === newInvArch)?.name.toLowerCase()}`}
                   <br />
@@ -1068,84 +1088,95 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
             {/* ---- array + offset ----
                  sticky-results (App.jsx) pins this alongside the inputs on
                  wide screens so the live numbers stay on screen while editing */}
-            <div ref={resultsRef} className="sticky-results" style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24, display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>YOUR SYSTEM</span>
-                <span className="mono" style={{ fontSize: 13, color: C.gold }}>
+            <div ref={resultsRef} className="sticky-results reveal" style={{ ...surface, "--d": "120ms" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center", paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
+                <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>YOUR SYSTEM</h2>
+                <span className="mono" style={{ fontSize: 14, color: C.gold }}>
                   {hasExisting && `${r.existPanels} existing + `}{r.nPanels} new · {fmt(r.actualKw + (hasExisting ? effExistKw : 0), 1)} kW
                 </span>
               </div>
 
-              <div style={{ margin: "10px 0 18px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, color: C.dim }}>{hasExisting ? "Combined bill offset" : "Estimated bill offset"}</span>
-                  <span className="mono" style={{ fontSize: 15, fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
+              <div style={{ margin: "20px 0 22px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 12 }}>
+                  <span style={{ fontSize: 15, color: C.dim }}>{hasExisting ? "Combined bill offset" : "Estimated bill offset"}</span>
+                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
                 </div>
-                <div style={{ height: 10, borderRadius: 5, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden", display: "flex" }}>
+                <div style={{ height: 12, borderRadius: 99, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden", display: "flex" }}>
                   {hasExisting && (
-                    <div style={{ width: `${Math.min(r.existOffsetPct, 100)}%`, height: "100%", background: C.green, transition: "width .3s ease" }} />
+                    <div style={{ width: `${Math.min(r.existOffsetPct, 100)}%`, height: "100%", background: C.green, transition: "width .35s ease-out" }} />
                   )}
-                  <div style={{ width: `${Math.max(Math.min(r.offsetPct, 100) - (hasExisting ? Math.min(r.existOffsetPct, 100) : 0), 0)}%`, height: "100%", background: `linear-gradient(90deg, ${C.copper}, ${C.gold})`, transition: "width .3s ease" }} />
+                  <div style={{ width: `${Math.max(Math.min(r.offsetPct, 100) - (hasExisting ? Math.min(r.existOffsetPct, 100) : 0), 0)}%`, height: "100%", background: `linear-gradient(90deg, ${C.copper}, ${C.gold} 85%, ${C.gold})`, transition: "width .35s ease-out" }} />
                 </div>
                 {hasExisting && (
-                  <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 5 }}>
+                  <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 5 }}>
                     <span style={{ color: C.green }}>■</span> existing {fmt(r.existOffsetPct)}% &nbsp;
                     <span style={{ color: C.gold }}>■</span> new +{fmt(r.newOffsetPct)}%
                   </div>
                 )}
                 {r.offsetPct > 105 && (
-                  <div className="mono" style={{ fontSize: 11.5, color: C.green, marginTop: 5 }}>
+                  <div className="mono" style={{ fontSize: 12, color: C.green, marginTop: 5 }}>
                     Producing {fmt(r.offsetPct - 100)}% more than the home uses{battMode !== "none" ? " — the battery captures surplus that would otherwise export cheap" : " — surplus may earn export credits"}
                   </div>
                 )}
               </div>
 
+              <dl style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, margin: "0 0 24px" }}>
+                {[
+                  ["NET COST", `$${fmt(r.netCost)}`, C.text],
+                  ["PAYBACK", r.payback > 0 ? `${fmt(r.payback, 1)} yrs` : "—", C.green],
+                ].map(([label, value, color]) => (
+                  <div key={label} style={{ ...inset, padding: "14px 12px" }}>
+                    <dt className="mono" style={{ fontSize: 12, letterSpacing: 1, color: C.dim }}>{label}</dt>
+                    <dd style={{ margin: "6px 0 0", fontWeight: 650, fontSize: "clamp(16px, 2vw, 21px)", color }}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
               {/* ---- energy ⇄ power sizing comparison + how energy flows (technical) ---- */}
-              <div style={{ margin: "0 0 16px", padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <span className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim }}>SIZING · ENERGY ⇄ POWER</span>
+              <div style={{ ...inset, padding: 14, marginBottom: 24 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
+                  <span className="mono" style={{ fontSize: 12, letterSpacing: 1.5, color: C.dim }}>SIZING · ENERGY ⇄ POWER</span>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button onClick={() => { setSizingBasis("energy"); setPanels(null); }}
-                      style={{ fontFamily: "inherit", fontSize: 11.5, cursor: "pointer", borderRadius: 6, padding: "4px 10px", border: `1px solid ${sizingBasis === "energy" ? C.gold : C.line}`, background: sizingBasis === "energy" ? C.gold : "transparent", color: sizingBasis === "energy" ? C.night : C.dim }}>kWh</button>
+                      style={{ fontFamily: "inherit", fontSize: 12, cursor: "pointer", borderRadius: 6, minHeight: 40, padding: "6px 12px", border: `1px solid ${sizingBasis === "energy" ? C.gold : C.line}`, background: sizingBasis === "energy" ? C.gold : "transparent", color: sizingBasis === "energy" ? C.night : C.dim }}>kWh</button>
                     <button onClick={() => { setSizingBasis("power"); setPanels(null); }}
-                      style={{ fontFamily: "inherit", fontSize: 11.5, cursor: "pointer", borderRadius: 6, padding: "4px 10px", border: `1px solid ${sizingBasis === "power" ? C.gold : C.line}`, background: sizingBasis === "power" ? C.gold : "transparent", color: sizingBasis === "power" ? C.night : C.dim }}>kW</button>
+                      style={{ fontFamily: "inherit", fontSize: 12, cursor: "pointer", borderRadius: 6, minHeight: 40, padding: "6px 12px", border: `1px solid ${sizingBasis === "power" ? C.gold : C.line}`, background: sizingBasis === "power" ? C.gold : "transparent", color: sizingBasis === "power" ? C.night : C.dim }}>kW</button>
                   </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <div style={{ padding: 10, borderRadius: 8, background: sizingBasis === "energy" ? C.greenSoft : "transparent", border: `1px solid ${sizingBasis === "energy" ? C.green : C.line}` }}>
-                    <div style={{ fontSize: 11, color: C.dim, marginBottom: 2 }}>By kWh usage</div>
-                    <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: C.text }}>{fmt(r.sizeEnergy.kw, 1)} kW</div>
-                    <div className="mono" style={{ fontSize: 11.5, color: C.dim, lineHeight: 1.75, marginTop: 3 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+                  <div style={{ padding: "14px 10px", borderRadius: 12, background: sizingBasis === "energy" ? C.greenSoft : "transparent", border: `1px solid ${sizingBasis === "energy" ? C.green : C.line}` }}>
+                    <div style={{ fontSize: 12, color: C.dim, marginBottom: 2 }}>By kWh usage</div>
+                    <div className="mono" style={{ fontSize: 19, fontWeight: 700, color: C.text }}>{fmt(r.sizeEnergy.kw, 1)} kW</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, lineHeight: 1.75, marginTop: 3 }}>
                       {r.sizeEnergy.panels} panels<br />{fmt(r.sizeEnergy.prod)} kWh/yr<br />{fmt(Math.min(r.sizeEnergy.offsetPct, 999))}% offset
                     </div>
                   </div>
-                  <div style={{ padding: 10, borderRadius: 8, background: sizingBasis === "power" ? C.tealSoft : "transparent", border: `1px solid ${sizingBasis === "power" ? C.teal : C.line}` }}>
-                    <div style={{ fontSize: 11, color: C.dim, marginBottom: 2 }}>By target watts</div>
-                    <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: C.text }}>{fmt(r.sizePower.kw, 1)} kW</div>
-                    <div className="mono" style={{ fontSize: 11.5, color: C.dim, lineHeight: 1.75, marginTop: 3 }}>
+                  <div style={{ padding: "14px 10px", borderRadius: 12, background: sizingBasis === "power" ? C.tealSoft : "transparent", border: `1px solid ${sizingBasis === "power" ? C.teal : C.line}` }}>
+                    <div style={{ fontSize: 12, color: C.dim, marginBottom: 2 }}>By target watts</div>
+                    <div className="mono" style={{ fontSize: 19, fontWeight: 700, color: C.text }}>{fmt(r.sizePower.kw, 1)} kW</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, lineHeight: 1.75, marginTop: 3 }}>
                       {r.sizePower.panels} panels<br />{fmt(r.sizePower.prod)} kWh/yr<br />{fmt(Math.min(r.sizePower.offsetPct, 999))}% offset
                     </div>
                   </div>
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: C.dim, marginTop: 10, lineHeight: 1.85 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 10, lineHeight: 1.85 }}>
                   Δ {fmt(Math.abs(r.sizePower.kw - r.sizeEnergy.kw), 1)} kW · {r.sizePower.prod >= r.sizeEnergy.prod ? "+" : "−"}{fmt(Math.abs(r.sizePower.prod - r.sizeEnergy.prod))} kWh/yr between the two<br />
                   <span style={{ color: C.text }}>Energy flow:</span> 1 kW × {sunHrs.toFixed(1)} sun-h × {fmt(invProd.derate * 100, 0)}% derate × 365 = {fmt(r.kwhPerKwYr)} kWh per kW·yr<br />
                   {fmt(r.sizingUsage)} kWh/yr usage ÷ {fmt(r.kwhPerKwYr)} = {fmt(r.sizeEnergy.kw, 1)} kW to fully offset · this array {fmt(r.actualKw, 1)} kW → {fmt(r.newProd)} kWh/yr
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 5, flex: 1, alignContent: "start" }}>
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 5, alignContent: "start", maxWidth: 360, marginInline: "auto" }}>
                 {Array.from({ length: shownExist }).map((_, i) => (
                   <div key={`e-${shownExist}-${i}`} className="cell" title="Existing panel"
-                    style={{ aspectRatio: "1 / 1.4", borderRadius: 3, background: "linear-gradient(160deg, #2E5E48, #1D3D30)", border: `1px solid ${C.green}55`, animationDelay: `${i * 10}ms` }} />
+                    style={{ aspectRatio: "1 / 1.24", borderRadius: 5, boxShadow: `inset 0 1px 0 ${C.text}22`, background: `linear-gradient(160deg, ${C.green}88, ${C.greenSoft})`, border: `1px solid ${C.green}55`, animationDelay: `${i * 10}ms` }} />
                 ))}
                 {Array.from({ length: shownNew }).map((_, i) => (
                   <div key={`n-${shownNew}-${i}`} className="cell" title="New panel"
-                    style={{ aspectRatio: "1 / 1.4", borderRadius: 3, background: `linear-gradient(160deg, ${C.cellLit}, ${C.cell})`, border: `1px solid ${C.line}`, animationDelay: `${(shownExist + i) * 10}ms` }} />
+                    style={{ aspectRatio: "1 / 1.24", borderRadius: 5, boxShadow: `inset 0 1px 0 ${C.text}22`, background: `linear-gradient(160deg, ${C.cellLit}, ${C.cell})`, border: `1px solid ${C.line}`, animationDelay: `${(shownExist + i) * 10}ms` }} />
                 ))}
               </div>
-              <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 10 }}>
-                {hasExisting && <><span style={{ color: C.green }}>■</span> existing &nbsp; <span style={{ color: "#4A6E9C" }}>■</span> new &nbsp;</>}
+              <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 10 }}>
+                {hasExisting && <><span style={{ color: C.green }}>■</span> existing &nbsp; <span style={{ color: C.cellLit }}>■</span> new &nbsp;</>}
                 {battMode !== "none" && <span style={{ color: C.teal }}>▮ {r.battKwhEff.toFixed(1)} kWh battery{battMode === "existing" ? " (existing)" : ` (${battUnits} × ${battProd.name})`}</span>}
               </div>
               {overflow > 0 && <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 6 }}>+ {overflow} more panels</div>}
@@ -1157,7 +1188,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 const total = r.battKwhEff;
                 return (
                   <div style={{ marginTop: 16 }}>
-                    <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.teal, marginBottom: 8 }}>
+                    <div className="mono" style={{ fontSize: 12, letterSpacing: 1.5, color: C.teal, marginBottom: 8 }}>
                       {battMode === "new" ? battProd.name.toUpperCase() : "EXISTING BATTERY"} — {unitCount} × {unitSize} kWh unit{unitCount > 1 ? "s" : ""} ({total.toFixed(1)} kWh)
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1182,9 +1213,9 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               })()}
 
               {/* exact equipment list */}
-              <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: 8, background: C.night, border: `1px solid ${C.line}` }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 6 }}>EXACT EQUIPMENT TO POWER THIS HOME</div>
-                <div className="mono" style={{ fontSize: 12.5, lineHeight: 1.9 }}>
+              <div style={{ marginTop: 24, padding: 18, borderRadius: 14, background: C.night, border: `1px solid ${C.line}` }}>
+                <div className="mono" style={{ fontSize: 12, letterSpacing: 1.5, color: C.dim, marginBottom: 6 }}>EXACT EQUIPMENT TO POWER THIS HOME</div>
+                <div className="mono" style={{ fontSize: 13.5, lineHeight: 1.9 }}>
                   <span style={{ color: C.gold }}>▸ {r.nPanels} × {panelProd.mfr} {panelProd.name} ({panelW} W)</span> = {fmt(r.actualKw, 1)} kW new solar
                   {r.nPanels > 0 && <><br /><span style={{ color: C.gold }}>▸ {invProd.name}</span></>}
                   {hasExisting && <><br /><span style={{ color: C.green }}>▸ {r.existPanels} panels existing{existPanelProd ? ` × ${panelOptLabel(existPanelProd)}` : ` × ${existPanelW} W`}</span> = {effExistKw.toFixed(1)} kW already on the roof</>}
@@ -1202,25 +1233,25 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
 
           {/* ---- Advanced controls (Feature 1: every parameter editable) ---- */}
           {viewMode === "advanced" && (
-            <div style={{ background: C.slate, border: `1px solid ${C.gold}44`, borderRadius: 14, padding: 24 }}>
+            <div className="reveal" style={{ ...surface, "--d": "180ms" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, justifyContent: "space-between", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Sliders size={16} color={C.gold} />
-                  <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.gold }}>ADVANCED PARAMETERS</span>
+                  <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>ADVANCED PARAMETERS</h2>
                 </div>
                 <button onClick={() => setAdvOverrides(ADVANCED_DEFAULTS)}
-                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 11.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                   Reset all to defaults
                 </button>
               </div>
-              <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+              <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
                 Every calculation constant editable. Changes take effect immediately and update all downstream numbers. Prices remain estimates — replace with distributor pricing before quoting.
               </p>
 
               {/* Feature 6: NASA POWER irradiance */}
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>SITE IRRADIANCE (NASA POWER)</div>
-                <p style={{ fontSize: 12.5, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SITE IRRADIANCE (NASA POWER)</h3>
+                <p style={{ fontSize: 14, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
                   Free, keyless monthly irradiance from NASA's POWER climatology, fetched automatically
                   when an address is located and used <strong style={{ color: C.text }}>by default</strong>.
                   It sets the peak-sun-hours basis for both the annual total and the month-by-month split.
@@ -1234,12 +1265,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               </div>
 
               {/* Feature 5: shading obstacles */}
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                   <Trees size={14} color={C.dim} />
-                  <span className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim }}>SHADING OBSTACLES</span>
+                  <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SHADING OBSTACLES</h3>
                 </div>
-                <p style={{ fontSize: 12.5, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
+                <p style={{ fontSize: 14, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
                   Add trees, buildings, and chimneys with height and direction from the array. A monthly shade-loss factor computes via sun-position math (NOAA algorithm) and reduces new-system production accordingly.
                 </p>
                 <ShadingEditor obstacles={obstacles} setObstacles={setObstacles}
@@ -1248,12 +1279,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               </div>
 
               {/* Site inputs for feasibility (Feature 4) */}
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>SITE-SPECIFIC INPUTS (feasibility)</div>
-                <p style={{ fontSize: 12.5, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SITE-SPECIFIC INPUTS (feasibility)</h3>
+                <p style={{ fontSize: 14, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
                   Optional inputs that unlock additional feasibility checks below. Leave 0 to skip that check.
                 </p>
-                <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+                <div style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))" }}>
                   <SiteInput label="Available roof (sq ft)" value={siteFeas.availableRoofSqft}
                     onChange={(v) => setSiteFeas({ ...siteFeas, availableRoofSqft: v })} />
                   <SiteInput label="Roof capacity (psf)" value={siteFeas.roofPsfCapacity}
@@ -1268,9 +1299,9 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               </div>
 
               {/* Feature 1 (continued): calc constants */}
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>CALCULATION CONSTANTS</div>
-                <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>CALCULATION CONSTANTS</h3>
+                <div style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
                   <ConstInput label="Cost per watt ($/W)" value={advOverrides.costPerWatt}
                     step={0.05} min={0.5} max={6} decimals={2}
                     onChange={(v) => setAdvOverrides({ ...advOverrides, costPerWatt: v })} />
@@ -1299,7 +1330,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                     step={5} min={10} max={90} decimals={0}
                     onChange={(v) => setAdvOverrides({ ...advOverrides, solarHourShare: v / 100 })} />
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: C.dim, marginTop: 10, lineHeight: 1.7 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 10, lineHeight: 1.7 }}>
                   Defaults match the constants in <code>src/data/constants.js</code>. Deviating from them here changes THIS session's math only — the file's defaults are the CLAUDE.md verified regression baseline.
                 </div>
               </div>
@@ -1307,43 +1338,43 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
           )}
 
           {/* ---- system configuration ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "240ms" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <Zap size={16} color={C.gold} />
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>SYSTEM CONFIGURATION</span>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>SYSTEM CONFIGURATION</h2>
             </div>
-            <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
               Pick the configuration that matches how the customer will use the system — it sets the battery product, unit count, and backup plan automatically. Everything stays adjustable afterward.
             </p>
             <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
               {SYS_CONFIGS.map((c) => (
-                <button key={c.id} onClick={() => applyConfig(c.id)}
+                <button className="lift" key={c.id} onClick={() => applyConfig(c.id)}
                   style={{
-                    textAlign: "left", padding: "16px 16px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit",
+                    textAlign: "left", padding: 20, borderRadius: 14, cursor: "pointer", fontFamily: "inherit",
                     background: sysConfig === c.id ? C.goldSoft : C.night,
                     border: `1.5px solid ${sysConfig === c.id ? C.gold : C.line}`,
-                    transition: "border-color .15s, background .15s",
+                    transition: "transform .2s, box-shadow .2s, border-color .15s, background .15s",
                   }}>
                   <div style={{ fontSize: 14.5, fontWeight: 700, color: sysConfig === c.id ? C.gold : C.text, marginBottom: 6 }}>{c.name}</div>
-                  <div style={{ fontSize: 12.5, color: C.dim, lineHeight: 1.55, marginBottom: 8 }}>{c.blurb}</div>
-                  <div className="mono" style={{ fontSize: 10.5, color: sysConfig === c.id ? C.gold : "#5B7292", lineHeight: 1.5 }}>{c.sets}</div>
+                  <div style={{ fontSize: 13.5, color: C.dim, lineHeight: 1.55, marginBottom: 8 }}>{c.blurb}</div>
+                  <div className="mono" style={{ fontSize: 12, color: sysConfig === c.id ? C.gold : "#5B7292", lineHeight: 1.5 }}>{c.sets}</div>
                 </button>
               ))}
             </div>
             {sysConfig !== "custom" && (
-              <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 12 }}>
+              <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 12 }}>
                 Applied: <span style={{ color: C.gold }}>{SYS_CONFIGS.find((c) => c.id === sysConfig)?.name}</span> — tweak any setting to fine-tune; changes won't reset until another configuration is picked.
               </div>
             )}
           </div>
 
           {/* ---- household loads + backup statement ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "300ms" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <Plug size={16} color={C.gold} />
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>HOUSEHOLD LOADS & FUTURE ADDITIONS</span>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>HOUSEHOLD LOADS & FUTURE ADDITIONS</h2>
             </div>
-            <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
               Mark <span style={{ color: C.text }}>Now</span> for what the home runs today{inputMode === "loads" ? " (this builds the usage total)" : " (informational — it's already in the bill)"}, and <span style={{ color: C.gold }}>Later</span> for planned additions like an EV — the system is sized ahead for them.
               {battMode !== "none" && <> Tap the <ShieldCheck size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> shield to include a load in the battery backup plan.</>}
             </p>
@@ -1360,8 +1391,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 return (
                   <div key={a.id} style={{
                     display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-                    padding: "9px 12px", borderRadius: 8,
-                    background: active ? (l.status === "future" ? C.goldSoft : "#1A2C46") : "transparent",
+                    padding: "14px 16px", borderRadius: 12,
+                    background: active ? (l.status === "future" ? C.goldSoft : C.cell) : "transparent",
                     border: `1px solid ${active ? (l.status === "future" ? C.gold + "66" : C.line) : "transparent"}`,
                   }}>
                     <div style={{ flex: "1 1 170px", minWidth: 150 }}>
@@ -1369,12 +1400,12 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                         {a.name}
                         {qty > 1 && (
                           <span className="mono" style={{
-                            fontSize: 10.5, fontWeight: 600, color: C.night, background: C.gold,
+                            fontSize: 12, fontWeight: 600, color: C.night, background: C.gold,
                             borderRadius: 999, padding: "1px 7px", letterSpacing: 0.5,
                           }}>×{qty}</span>
                         )}
                       </div>
-                      <div className="mono" style={{ fontSize: 11, color: C.dim }}>
+                      <div className="mono" style={{ fontSize: 12, color: C.dim }}>
                         {qty > 1 ? (
                           <>
                             {fmt(unitW)} W · ~{fmt(unitAnnual)} kWh/yr each
@@ -1394,7 +1425,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                         <MiniInput label={qty > 1 ? "Watts ea." : "Watts"} value={unitW} min={10} max={20000} step={50}
                           onChange={(v) => setLoadVal(a.id, { watts: v })} />
                         {a.ev ? (
-                          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
                             {/* Typed input as well as the slider: the range now
                                 runs to 150k for fleet/high-mileage cases, which
                                 squeezes the common 8-15k residential band into
@@ -1402,7 +1433,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                             <MiniInput label={qty > 1 ? "Miles/yr ea." : "Miles/yr"}
                               value={evMiles} min={0} max={150000} step={1000} onChange={setEvMiles} />
                             <div style={{ minWidth: 140 }}>
-                              <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginBottom: 3 }}>
+                              <div className="mono" style={{ fontSize: 12, color: C.dim, marginBottom: 3 }}>
                                 {fmt(evMiles)} mi/yr {qty > 1 ? "each" : ""} → {fmt(annual)} kWh{qty > 1 ? " total" : ""}
                               </div>
                               <Slider value={evMiles} min={0} max={150000} step={1000} onChange={setEvMiles} />
@@ -1423,8 +1454,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                         }}
                         style={{
                           background: C.night, color: l.status === "future" ? C.gold : l.status === "now" ? C.text : C.dim,
-                          border: `1px solid ${l.status === "future" ? C.gold : l.status === "now" ? "#4A6E9C" : C.line}`,
-                          borderRadius: 8, padding: "7px 10px", fontSize: 13, fontFamily: "inherit", cursor: "pointer",
+                          border: `1px solid ${l.status === "future" ? C.gold : l.status === "now" ? C.cellLit : C.line}`,
+                          borderRadius: 8, minHeight: 44, padding: "7px 10px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer",
                         }}>
                         <option value="no">No</option>
                         <option value="now">Now</option>
@@ -1433,7 +1464,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                       <button title="Include in battery backup" disabled={battMode === "none" || !active}
                         onClick={() => setLoad(a.id, { backup: !l.backup })}
                         style={{
-                          padding: "6px 9px", borderRadius: 8, cursor: battMode === "none" || !active ? "not-allowed" : "pointer",
+                          minWidth: 44, minHeight: 44, padding: "6px 9px", borderRadius: 8, cursor: battMode === "none" || !active ? "not-allowed" : "pointer",
                           background: l.backup && active && battMode !== "none" ? C.tealSoft : "transparent",
                           border: `1px solid ${l.backup && active && battMode !== "none" ? C.teal : C.line}`,
                           opacity: battMode === "none" || !active ? 0.35 : 1,
@@ -1456,7 +1487,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               <div style={{ marginTop: 18, padding: "16px 18px", borderRadius: 10, background: C.tealSoft, border: `1px solid ${C.teal}55` }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                   <ShieldCheck size={15} color={C.teal} />
-                  <span className="mono" style={{ fontSize: 11.5, letterSpacing: 2, color: C.teal }}>BACKUP LOAD STATEMENT — {r.battKwhEff.toFixed(1)} kWh {battMode === "new" ? battProd.name.toUpperCase() : "BATTERY"}</span>
+                  <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.teal }}>BACKUP LOAD STATEMENT — {r.battKwhEff.toFixed(1)} kWh {battMode === "new" ? battProd.name.toUpperCase() : "BATTERY"}</span>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginBottom: 10 }}>
                   {r.backupLoads.map((a) => (
@@ -1486,10 +1517,10 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
           </div>
 
           {/* ---- production over time ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "300ms" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>PRODUCTION OVER TIME</span>
-              <div style={{ display: "flex", gap: 8 }}>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>PRODUCTION OVER TIME</h2>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <Toggle active={chartView === "monthly"} onClick={() => setChartView("monthly")} small>Monthly production</Toggle>
                 <Toggle active={chartView === "savings"} onClick={() => setChartView("savings")} small>25-year savings</Toggle>
               </div>
@@ -1499,38 +1530,44 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               <ResponsiveContainer>
                 {chartView === "monthly" ? (
                   <ComposedChart data={r.monthly} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                    <CartesianGrid stroke={C.line} strokeDasharray="3 3" vertical={false} />
+                    <defs>
+                      <linearGradient id="homeSolar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={C.gold} />
+                        <stop offset="100%" stopColor={C.gold} stopOpacity={0.18} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke={C.line} strokeOpacity={0.6} strokeWidth={0.8} strokeDasharray="3 6" vertical={false} />
                     <XAxis dataKey="month" tick={{ fill: C.dim, fontSize: 12 }} axisLine={{ stroke: C.line }} tickLine={false} />
                     <YAxis tick={{ fill: C.dim, fontSize: 12 }} axisLine={false} tickLine={false} unit=" kWh" width={72} />
-                    <Tooltip contentStyle={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 13 }} labelStyle={{ color: C.text }}
+                    <Tooltip contentStyle={chartTooltip} cursor={{ fill: C.tealSoft, stroke: C.line }} labelStyle={{ color: C.text }}
                       formatter={(v, name) => [`${v.toLocaleString()} kWh`, name]} />
                     <Legend wrapperStyle={{ fontSize: 13 }} />
                     {showExisting && <Bar dataKey="existing" name="Existing solar" stackId="solar" fill={C.green} />}
-                    <Bar dataKey="newSolar" name="New solar" stackId="solar" fill={C.gold} radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="newSolar" name="New solar" stackId="solar" legendType="rect" fill="url(#homeSolar)" radius={[6, 6, 0, 0]} />
                     <Line dataKey="usage" name="Home usage" stroke={C.copper} strokeWidth={2.5} dot={{ r: 3, fill: C.copper }} />
                   </ComposedChart>
                 ) : (
                   <AreaChart data={r.savings} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
                     <defs>
                       <linearGradient id="savedGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={C.green} stopOpacity={0.4} />
-                        <stop offset="100%" stopColor={C.green} stopOpacity={0.03} />
+                        <stop offset="0%" stopColor={C.teal} stopOpacity={0.45} />
+                        <stop offset="100%" stopColor={C.teal} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke={C.line} strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={C.line} strokeOpacity={0.6} strokeWidth={0.8} strokeDasharray="3 6" vertical={false} />
                     <XAxis dataKey="year" tick={{ fill: C.dim, fontSize: 12 }} axisLine={{ stroke: C.line }} tickLine={false} label={{ value: "Years", fill: C.dim, fontSize: 12, dy: 14 }} />
                     <YAxis tick={{ fill: C.dim, fontSize: 12 }} axisLine={false} tickLine={false} width={80} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                    <Tooltip contentStyle={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 13 }} labelStyle={{ color: C.text }}
+                    <Tooltip contentStyle={chartTooltip} cursor={{ fill: C.tealSoft, stroke: C.line }} labelStyle={{ color: C.text }}
                       labelFormatter={(y) => `Year ${y}`} formatter={(v, name) => [`$${v.toLocaleString()}`, name]} />
                     <Legend wrapperStyle={{ fontSize: 13 }} />
-                    <Area dataKey="saved" name="Cumulative savings (new equipment)" stroke={C.green} strokeWidth={2.5} fill="url(#savedGrad)" />
+                    <Area dataKey="saved" name="Cumulative savings (new equipment)" stroke={C.teal} strokeWidth={2.5} fill="url(#savedGrad)" />
                     <ReferenceLine y={r.netCost} stroke={C.gold} strokeDasharray="6 4"
                       label={{ value: `New system cost $${fmt(r.netCost)}`, fill: C.gold, fontSize: 12, position: "insideTopRight" }} />
                   </AreaChart>
                 )}
               </ResponsiveContainer>
             </div>
-            <p className="mono" style={{ fontSize: 11.5, color: C.dim, margin: "12px 0 0" }}>
+            <p className="mono" style={{ fontSize: 12, color: C.dim, margin: "12px 0 0" }}>
               {chartView === "monthly"
                 ? (hasExisting ? "Stacked bars: green = existing output, gold = new panels — together vs the home's usage curve." : "Summer months produce ~1.7× more than December. Usage curve reflects typical AC-driven summer demand.")
                 : `New equipment only (solar${battMode === "new" ? " + battery" : ""}). Rates rise ${RATE_ESCALATION * 100}%/yr, panels degrade 0.5%/yr. Break-even ~${fmt(r.payback, 1)} yrs.`}
@@ -1538,7 +1575,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
           </div>
 
           {/* ---- results ---- */}
-          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
             <Stat icon={<Percent size={16} color={offsetColor} />} label={hasExisting ? "Combined offset" : "Bill offset"} value={`${fmt(Math.min(r.offsetPct, 999))}%`}
               sub={hasExisting ? `${fmt(r.existOffsetPct)}% existing + ${fmt(r.newOffsetPct)}% new` : `of ${fmt(r.sizingUsage)} kWh/yr${r.loadsFuture > 0 ? " incl. future loads" : ""}`} accent={offsetColor} />
             {r.loadsFuture > 0 && (
@@ -1558,17 +1595,17 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
             <Stat icon={<TrendingUp size={16} color={C.green} />} label="25-year savings" value={`$${fmt(r.savings25)}`} sub="new equipment, with rate escalation" accent={C.green} />
           </div>
 
-          <p style={{ color: C.dim, fontSize: 12.5, lineHeight: 1.6, margin: 0 }}>
+          <p style={{ color: C.dim, fontSize: 14, lineHeight: 1.6, margin: 0 }}>
             Battery value assumes NEM 3.0-style economics: surplus exported to the grid earns ~${EXPORT_RATE.toFixed(2)}/kWh, so storing it and using it in the evening at the retail rate is where batteries pay off ({Math.round(BATT_EFF * 100)}% round-trip efficiency; unit prices from the product catalog, ITC-eligible). Panel, inverter, and battery specs (watts, efficiency, warranty, output) come from your product database (v17e, current products only). Prices are NOT in that database, so costs use editable estimates ($2.75/W solar, ~$1,000/kWh battery) — replace with distributor pricing before quoting. Existing-system estimates use inverter-specific efficiency and 0.5%/yr degradation — actual monitoring data beats estimates every time. AI-extracted bill data should be reviewed before quoting. A site survey will refine everything.
           </p>
 
           {/* ---- Feature 4: Feasibility panel (always visible; site-specific rules only fire when the Advanced-tab inputs are filled) ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${feasibility.summary.errors > 0 ? C.copper : C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "300ms", borderColor: feasibility.summary.errors > 0 ? C.copper : C.line }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <Gauge size={16} color={feasibility.summary.errors > 0 ? C.copper : C.green} />
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>BUILD FEASIBILITY</span>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>BUILD FEASIBILITY</h2>
             </div>
-            <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
               A sanity screen for common site-design mistakes. Site-specific rules (roof area, service size, interconnect cap) fire only when their inputs are supplied in the Advanced tab.
             </p>
             <FeasibilityPanel result={feasibility} />
