@@ -1,10 +1,213 @@
-body {
-  margin: 0;
-  background: #f5f7fb;
-  color: #14213d;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: #060D18; font-family: 'Space Grotesk', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: var(--cellLit, #305379) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--cellLit, #305379); border-radius: 8px; }
+.app-root {
+  --sun: linear-gradient(130deg, var(--goldBright), var(--gold) 78%);
+  --ease: cubic-bezier(.2,.75,.25,1);
+  isolation: isolate; min-height: 100vh; min-height: 100dvh;
+  background: var(--night); color: var(--text); font-variant-numeric: tabular-nums;
+}
+.app-root ::selection { background: var(--goldBright); color: var(--night); }
+.app-root::before {
+  content: ''; position: fixed; pointer-events: none; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 65% 560px at 15% -12%, #F6B93B19, transparent),
+              radial-gradient(ellipse 72% 820px at 88% 8%, #24528B45, transparent),
+              radial-gradient(ellipse 70% 650px at 0 95%, #1B65701A, transparent);
+}
+.mono { font-family: 'IBM Plex Mono', monospace; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -.03em; }
+p { text-wrap: pretty; }
+
+.app-screen a:not(.btn) { display: inline-flex; min-height: 44px; align-items: center; max-width: 100%; }
+
+/* Shared surfaces. No transforms on the shell: the summary and sheet are viewport-fixed. */
+.card {
+  min-width: 0; padding: clamp(16px, 3vw, 26px); border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff06, transparent 65%), var(--slate);
+  box-shadow: inset 0 1px #ffffff06, var(--shadow);
+}
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.lift { transition: transform .22s var(--ease), box-shadow .22s, border-color .22s; }
+.reveal { animation: fadeUp .36s var(--ease) var(--d, 0ms) backwards; }
+.text-gradient {
+  background: linear-gradient(105deg, white 20%, var(--goldBright) 90%);
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+  background: var(--cell); color: var(--text); border: 1px solid var(--line); font: 500 11px 'IBM Plex Mono', monospace;
 }
 
-* {
-  box-sizing: border-box;
+/* Scroll the masthead away so the live readout has the top edge to itself. */
+.worksheet-header, .wordmark, .wordmark span, .mode-switch button {
+  display: flex; align-items: center; justify-content: center;
+}
+.worksheet-header {
+  max-width: 1040px; margin: 0 auto; padding: 32px 20px 28px;
+  gap: 18px; flex-wrap: wrap; justify-content: space-between;
+}
+.wordmark { gap: 14px; font-size: 12px; font-weight: 500; letter-spacing: .19em; }
+.wordmark span {
+  width: 44px; height: 44px; color: var(--night); background: var(--sun); border-radius: 50%;
+  box-shadow: inset 0 1px 2px #fff8, 0 0 30px #F6B93B29; position: relative;
+}
+.wordmark span::after {
+  content: ''; position: absolute; inset: -5px; border-radius: inherit;
+  border: 1px solid #F6B93B40; animation: floatGlow 2s ease-in-out 2;
+}
+.mode-switch {
+  position: relative; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  border-radius: 999px; border: 1px solid var(--line); padding: 4px; box-shadow: var(--shadow);
+}
+.mode-switch::before {
+  content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--count));
+  background: var(--sun); border-radius: inherit; box-shadow: inset 0 1px #fff7, 0 3px 12px #0003;
+  transform: translateX(calc(100% * var(--index))); transition: transform .32s var(--ease);
+}
+.mode-switch button {
+  position: relative; background: transparent; border: 0; border-radius: inherit;
+  gap: 8px; padding: 0 19px; font-size: 14px; font-weight: 600; color: var(--dim);
+}
+.mode-switch button[aria-selected=true] { color: var(--night); }
+@media (max-width: 760px) {
+  .worksheet-header { justify-content: center; padding-block: 24px; }
+  .mode-switch { width: 100%; }
+  .mode-switch button { padding: 0 3px; font-size: 13px; gap: 5px; }
+  .wordmark { font-size: 11px; letter-spacing: .16em; }
+  .wordmark span { width: 36px; height: 36px; }
+  .live-summary-bar > div > span:first-child { display: none; }
+}
+@media (max-width: 460px) {
+  .mode-switch:has(button:nth-child(3)) svg { display: none; }
+  .mode-switch:has(button:nth-child(3)) button { font-size: 12px; }
+}
+
+/* Controls */
+button, input, select { font: inherit; min-width: 0; min-height: 44px; max-width: 100%; accent-color: var(--gold); }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button {
+  cursor: pointer; user-select: none; min-width: 44px; color: inherit;
+  transition: transform 100ms ease, color .18s, background-color .18s, border-color .18s, box-shadow .18s;
+}
+button:disabled { cursor: not-allowed; }
+button:enabled:active { transform: scale(.96); }
+.btn, .control {
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--night); color: var(--text);
+}
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 600; }
+.btn-gold { background: var(--sun); color: var(--night); border-color: transparent; }
+.btn-ghost, .toggle { background: transparent; color: var(--dim); }
+.toggle[aria-pressed=true] {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent); border-color: var(--accent);
+}
+@media (max-width: 480px) {
+  /* Keep the entire address example readable beside Locate. */
+  .field div:has(> input[type=text] + button) { flex-wrap: wrap; }
+  .field input[type=text]:has(+ button) { flex-basis: 100% !important; }
+  .field input[type=text] + button { justify-content: center; width: 100%; }
+  .live-summary-bar > div { justify-content: space-between; }
+}
+.field { margin-bottom: 26px; min-width: 0; }
+.option-section { margin: 0 -12px 22px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; transition: background-color .2s; }
+.option-section > button {
+  width: 100%; display: flex; gap: 10px; align-items: center; text-align: left;
+  font-size: 14px; font-weight: 600; padding: 0; border: none; background: transparent;
+}
+.option-section > button > span:last-child {
+  margin-left: auto; flex: 0 0 46px; padding: 3px; border-radius: 999px; background: var(--cellLit); transition: background-color .2s;
+}
+.option-section > button > span:last-child::after {
+  content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--text);
+  box-shadow: 0 2px 4px #0004; transition: transform .2s var(--ease);
+}
+.option-section > button[aria-pressed=true] > span:last-child { background: var(--accent); }
+.option-section > button[aria-pressed=true] > span:last-child::after { transform: translateX(20px); background: var(--night); }
+.shade-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; background: var(--night); border: 1px solid var(--line); border-radius: 16px; }
+.shade-row select { grid-column: span 2; }
+.shade-row button { grid-area: 1 / 3; }
+input, select { transition: box-shadow .18s, border-color .18s; }
+select, option { background-color: var(--night); color: var(--text); }
+input::placeholder { opacity: 1; color: var(--dim); }
+:focus-visible { outline: 2px solid var(--gold) !important; outline-offset: 2px; }
+input[type=number] { appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type=range] {
+  appearance: none; width: 100%; margin: 0; cursor: pointer; display: block;
+  background: linear-gradient(to right, var(--gold) var(--progress, 0%), var(--line) var(--progress, 0%)) center / 100% 4px no-repeat;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--goldBright);
+  border: 3px solid var(--night); box-shadow: 0 0 0 2px var(--gold);
+}
+input[type=range]::-moz-range-thumb {
+  appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--goldBright);
+  border: 3px solid var(--night); box-shadow: 0 0 0 2px var(--gold);
+}
+@media (pointer: coarse) { input, select { font-size: 16px !important; } }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); border-color: var(--cellLit); box-shadow: 0 14px 36px #0004; }
+  button:enabled:hover, select:hover, input:not([type=range]):hover { box-shadow: inset 0 0 0 1px #ffffff30; }
+  .mode-switch button[aria-selected=false]:hover, .btn-ghost:hover, .regs-panel a:hover { color: var(--text); }
+}
+
+@keyframes fadeUp { from { transform: translateY(8px); opacity: 0; } }
+@keyframes floatGlow { 50% { transform: scale(1.06); opacity: .35; } }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes pulseRing { to { transform: scale(1.5); opacity: 0; } }
+@keyframes cellIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+.cell { animation: cellIn .25s ease both; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+  button:enabled:active, .lift:hover { transform: none; }
+}
+
+/* Regulations panel: bottom sheet on mobile, centered modal from 900px up */
+.regs-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; background: #020815bf; backdrop-filter: blur(8px); }
+.regs-panel { width: 100%; overscroll-behavior: contain; max-height: 88vh; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+@media (min-width: 900px) {
+  .regs-overlay { align-items: center; padding: 24px; }
+  .regs-panel { width: 560px; max-height: 82vh; border-radius: 20px; }
+}
+.regs-panel > div { overscroll-behavior: contain; }
+.regs-cat-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+.regs-cat-body.open { grid-template-rows: 1fr; }
+.regs-cat-body > div { overflow: hidden; }
+/* Results panel tracks the input column on wide screens, so the rep
+   watches panel count / offset / cost update live while editing
+   instead of scrolling back up to check.
+   align-self:start is load-bearing: a grid item defaults to stretch,
+   which makes it as tall as the (very long) inputs column and leaves
+   sticky with nothing to travel over. max-height + overflow keep a
+   tall panel fully reachable on short viewports. */
+@media (min-width: 900px) {
+  .sticky-results {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.print-report { display: none; }
+@media print {
+  .sticky-results { position: static !important; max-height: none !important; overflow: visible !important; }
+  .live-summary-bar { display: none !important; }
+  html, body { color-scheme: light; background: white; }
+  .app-root::before { display: none; }
+  @page { margin: 12mm; }
+  .app-root { background: #fff !important; min-height: 0 !important; }
+  .app-screen { display: none !important; }
+  .print-report { display: block !important; color: #111; font-family: Georgia, 'Times New Roman', serif; }
+  .print-report .mono { font-family: 'Courier New', monospace; }
 }

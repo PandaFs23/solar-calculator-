@@ -16,11 +16,10 @@ export default function LiveSummaryBar({ visible, items }) {
   return (
     <div
       aria-hidden={!visible}
-      className="live-summary-bar"
+      className="live-summary-bar glass"
       style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 60,
-        background: `${C.slate}f2`, borderBottom: `1px solid ${C.line}`,
-        backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+        borderBottom: `1px solid ${C.line}`,
         boxShadow: visible ? "0 4px 18px rgba(0,0,0,.35)" : "none",
         transform: visible ? "translateY(0)" : "translateY(-100%)",
         opacity: visible ? 1 : 0,
@@ -28,8 +27,8 @@ export default function LiveSummaryBar({ visible, items }) {
         pointerEvents: visible ? "auto" : "none",
       }}>
       <div style={{
-        maxWidth: 1040, margin: "0 auto", padding: "9px 20px",
-        display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap",
+        maxWidth: 1040, margin: "0 auto", padding: "12px 20px",
+        display: "flex", alignItems: "center", gap: "8px 20px", flexWrap: "wrap",
       }}>
         <span className="mono" style={{ fontSize: 10.5, letterSpacing: 2, color: C.gold, whiteSpace: "nowrap" }}>
           YOUR SYSTEM

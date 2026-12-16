@@ -22,7 +22,7 @@ export default function AerialView({ la, lo, height = 220 }) {
     for (let dx = -1; dx <= 1; dx++)
       tiles.push({ dx, dy, url: `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty + dy}/${tx + dx}` });
   return (
-    <div style={{ position: "relative", width: "100%", height, overflow: "hidden", borderRadius: 10, border: "1px solid #22385A", background: "#0B1626" }}>
+    <div style={{ position: "relative", width: "100%", height, overflow: "hidden", borderRadius: 16, border: "1px solid var(--line)", background: "var(--night)" }}>
       <div style={{ position: "absolute", width: 768, height: 768, left: `calc(50% - ${px}px)`, top: `calc(50% - ${py}px)` }}>
         {tiles.map((t, i) => (
           <img key={i} src={t.url} alt="" width={256} height={256} draggable={false}
@@ -33,11 +33,11 @@ export default function AerialView({ la, lo, height = 220 }) {
       {/* pin on the house */}
       <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -100%)", pointerEvents: "none" }}>
         <svg width="26" height="34" viewBox="0 0 26 34">
-          <path d="M13 0C5.8 0 0 5.8 0 13c0 9.8 13 21 13 21s13-11.2 13-21C26 5.8 20.2 0 13 0z" fill="#F5B62E" stroke="#0B1626" strokeWidth="1.5" />
-          <circle cx="13" cy="13" r="5" fill="#0B1626" />
+          <path d="M13 0C5.8 0 0 5.8 0 13c0 9.8 13 21 13 21s13-11.2 13-21C26 5.8 20.2 0 13 0z" fill="var(--gold)" stroke="var(--night)" strokeWidth="1.5" />
+          <circle cx="13" cy="13" r="5" fill="var(--night)" />
         </svg>
       </div>
-      <div className="mono" style={{ position: "absolute", right: 6, bottom: 4, fontSize: 8.5, color: "#fff", textShadow: "0 0 3px #000" }}>
+      <div className="mono" style={{ position: "absolute", right: 6, bottom: 4, fontSize: 10, padding: "3px 7px", borderRadius: 8, background: "var(--glass)", color: "#fff", textShadow: "0 0 3px #000" }}>
         Imagery © Esri World Imagery
       </div>
     </div>

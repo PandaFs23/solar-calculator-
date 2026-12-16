@@ -54,7 +54,7 @@ export default function IrradiancePanel({
             background: active ? C.greenSoft : "transparent",
             border: `1px solid ${active ? C.green : C.line}`,
             color: active ? C.green : C.dim,
-            borderRadius: 6, padding: "6px 12px", fontSize: 12.5, fontWeight: 600,
+            borderRadius: 11, padding: "6px 12px", fontSize: 12.5, fontWeight: 600,
             cursor: monthly ? "pointer" : "not-allowed", fontFamily: "inherit",
           }}>
           <Sun size={13} /> Use NASA POWER irradiance data
@@ -64,7 +64,7 @@ export default function IrradiancePanel({
           style={{
             display: "flex", alignItems: "center", gap: 6,
             background: "transparent", border: `1px solid ${C.line}`, color: C.dim,
-            borderRadius: 6, padding: "6px 10px", fontSize: 12,
+            borderRadius: 11, padding: "6px 10px", fontSize: 12,
             cursor: busy ? "wait" : "pointer", fontFamily: "inherit",
           }}>
           {busy ? <Loader2 size={12} className="spin" /> : <RefreshCw size={12} />}
@@ -82,7 +82,7 @@ export default function IrradiancePanel({
         <div className="mono" style={{
           display: "inline-block", fontSize: 11.5, color: C.copper, marginBottom: 8,
           background: `${C.copper}18`, border: `1px solid ${C.copper}55`,
-          borderRadius: 6, padding: "4px 9px",
+          borderRadius: 11, padding: "4px 9px",
         }}>
           Using regional average (NASA data unavailable)
         </div>
@@ -91,7 +91,7 @@ export default function IrradiancePanel({
         <div className="mono" style={{
           display: "inline-block", fontSize: 11.5, color: C.dim, marginBottom: 8,
           background: `${C.dim}14`, border: `1px solid ${C.line}`,
-          borderRadius: 6, padding: "4px 9px",
+          borderRadius: 11, padding: "4px 9px",
         }}>
           Switched off — using the utility's regional average
         </div>
@@ -105,7 +105,7 @@ export default function IrradiancePanel({
               return (
                 <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
                   <span className="mono" style={{ fontSize: 9, color: C.gold }}>{v.toFixed(1)}</span>
-                  <div style={{ width: "100%", height: h, background: `linear-gradient(180deg, ${C.gold}, ${C.copper})`, borderRadius: 2 }} />
+                  <div style={{ width: "100%", height: h, background: `linear-gradient(180deg, ${C.gold}, ${C.copper})`, borderRadius: 4 }} />
                   <span className="mono" style={{ fontSize: 8, color: C.dim }}>{MONTHS[i][0]}</span>
                 </div>
               );

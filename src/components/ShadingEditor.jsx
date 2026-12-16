@@ -25,9 +25,9 @@ function emptyObstacle() {
 function ObRow({ ob, onChange, onDelete }) {
   const set = (k, v) => onChange({ ...ob, [k]: v });
   return (
-    <div style={{ display: "grid", gap: 6, gridTemplateColumns: "1fr 80px 80px 80px 30px", alignItems: "center", padding: "8px 10px", background: C.night, border: `1px solid ${C.line}`, borderRadius: 8 }}>
-      <select value={ob.type} onChange={(e) => set("type", e.target.value)}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "5px 8px", fontSize: 12, fontFamily: "inherit", minWidth: 0 }}>
+    <div className="shade-row">
+      <select aria-label="Obstacle type" value={ob.type} onChange={(e) => set("type", e.target.value)}
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 11, padding: "5px 8px", fontSize: 12, fontFamily: "inherit", minWidth: 0 }}>
         {TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
       </select>
       <NumCell label="H (m)" value={ob.heightM} min={0} max={80}
@@ -37,7 +37,7 @@ function ObRow({ ob, onChange, onDelete }) {
       <NumCell label="Az (°)" value={ob.azimuthDeg} min={0} max={360}
         onChange={(v) => set("azimuthDeg", v)} />
       <button onClick={onDelete} title="Delete"
-        style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.copper, borderRadius: 6, padding: 4, cursor: "pointer" }}>
+        style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.copper, borderRadius: 11, padding: 4, cursor: "pointer" }}>
         <Trash2 size={12} />
       </button>
     </div>
@@ -50,7 +50,7 @@ function NumCell({ label, value, min, max, onChange }) {
       <span style={{ fontSize: 9.5, color: C.dim }}>{label}</span>
       <input type="number" min={min} max={max} value={value}
         onChange={(e) => onChange(Math.max(min, Math.min(max, Number(e.target.value) || 0)))}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 6px", fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 11, padding: "4px 6px", fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
     </label>
   );
 }
@@ -64,7 +64,7 @@ function ShadeBars({ shadeFactor }) {
         const color = v > 0.25 ? C.copper : v > 0.1 ? C.gold : C.green;
         return (
           <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-            <div style={{ width: "100%", height: h, background: color, borderRadius: 2 }} />
+            <div style={{ width: "100%", height: h, background: color, borderRadius: 4 }} />
             <span className="mono" style={{ fontSize: 8, color: C.dim }}>{MONTHS[i][0]}</span>
           </div>
         );
@@ -100,12 +100,12 @@ export default function ShadingEditor({ obstacles, setObstacles, shadeFactor, ha
 
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
         <button onClick={() => setObstacles([...obstacles, emptyObstacle()])}
-          style={{ display: "flex", alignItems: "center", gap: 6, background: C.goldSoft, border: `1px solid ${C.gold}`, color: C.gold, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ display: "flex", alignItems: "center", gap: 6, background: C.goldSoft, border: `1px solid ${C.gold}`, color: C.gold, borderRadius: 11, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
           <Plus size={12} /> Add obstacle
         </button>
         {obstacles.length > 0 && (
           <button onClick={() => setObstacles([])}
-            style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 11, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
             Clear all
           </button>
         )}

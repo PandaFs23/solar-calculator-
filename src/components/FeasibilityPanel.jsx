@@ -22,8 +22,8 @@ export default function FeasibilityPanel({ result, onSelect }) {
   const { items, summary } = result;
   const rowStyle = (sev) => ({
     display: "flex", gap: 10, alignItems: "flex-start",
-    padding: "10px 12px", borderRadius: 8,
-    background: sev === "error" ? "#3B1E1233" : sev === "warning" ? "#F5B62E1A" : C.night,
+    padding: "14px 16px", borderRadius: 14,
+    background: sev === "error" ? "#3B1E1233" : sev === "warning" ? C.goldSoft : C.night,
     border: `1px solid ${sev === "error" ? C.copper : sev === "warning" ? C.gold + "88" : C.line}`,
     cursor: onSelect ? "pointer" : "default",
     marginBottom: 6,

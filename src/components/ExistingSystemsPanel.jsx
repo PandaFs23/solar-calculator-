@@ -27,7 +27,7 @@ function SysCard({ sys, index, onChange, onDelete, inverterOptions }) {
   const byPanels = s.sizeBasis === "panels";
 
   return (
-    <div style={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, padding: "12px 14px" }}>
+    <div style={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px" }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
         <input value={s.name} placeholder={`System name (e.g. ${index === 0 ? "Garage roof" : "Back slope"})`}
           maxLength={60}
@@ -36,7 +36,7 @@ function SysCard({ sys, index, onChange, onDelete, inverterOptions }) {
             borderBottom: `1px solid ${C.line}`, padding: "4px 2px", fontSize: 14, fontFamily: "inherit" }} />
         <button onClick={onDelete} title="Remove this system"
           style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.copper,
-            borderRadius: 6, padding: 5, cursor: "pointer", lineHeight: 0 }}>
+            borderRadius: 11, padding: 5, cursor: "pointer", lineHeight: 0 }}>
           <Trash2 size={14} />
         </button>
       </div>
@@ -133,7 +133,7 @@ function Derived({ value, unit, decimals = 0 }) {
     <div className="mono" title="Computed from the other field — switch the size basis to edit"
       style={{
         background: "transparent", color: C.green, border: `1px dashed ${C.line}`,
-        borderRadius: 6, padding: "6px 8px", fontSize: 13, minWidth: 0,
+        borderRadius: 11, padding: "6px 8px", fontSize: 13, minWidth: 0,
         display: "flex", alignItems: "center", gap: 5,
       }}>
       {value.toFixed(decimals)} <span style={{ color: C.dim, fontSize: 11 }}>{unit} · computed</span>
@@ -144,7 +144,7 @@ function Derived({ value, unit, decimals = 0 }) {
 function inputStyle() {
   return {
     background: C.slate, color: C.text, border: `1px solid ${C.line}`,
-    borderRadius: 6, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace",
+    borderRadius: 11, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace",
     minWidth: 0, width: "100%", boxSizing: "border-box",
   };
 }
@@ -167,15 +167,15 @@ export default function ExistingSystemsPanel({
       <div style={{ display: "grid", gap: 10 }}>
         {systems.map((sys, i) => (
           confirmDelete === sys.id ? (
-            <div key={sys.id} style={{ background: C.night, border: `1px solid ${C.copper}`, borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div key={sys.id} style={{ background: C.night, border: `1px solid ${C.copper}`, borderRadius: 16, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <span style={{ fontSize: 13 }}>Remove "{sys.name || `System ${i + 1}`}"?</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <button onClick={() => setConfirmDelete(null)}
-                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 11, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                   Cancel
                 </button>
                 <button onClick={() => removeAt(sys.id)}
-                  style={{ background: C.copper, border: "none", color: C.night, borderRadius: 6, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: C.copper, border: "none", color: C.night, borderRadius: 11, padding: "5px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
                   Remove
                 </button>
               </div>
@@ -196,7 +196,7 @@ export default function ExistingSystemsPanel({
             background: canAdd ? C.goldSoft : "transparent",
             border: `1px solid ${canAdd ? C.gold : C.line}`,
             color: canAdd ? C.gold : C.dim,
-            borderRadius: 6, padding: "6px 12px", fontSize: 12.5,
+            borderRadius: 11, padding: "6px 12px", fontSize: 12.5,
             cursor: canAdd ? "pointer" : "not-allowed", fontFamily: "inherit" }}>
           <Plus size={13} />
           {canAdd ? "Add another existing system" : `Maximum ${MAX_SYSTEMS} systems reached`}
