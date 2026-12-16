@@ -1,8 +1,8 @@
 export default function Field({ label, hint, children }) {
   return (
-    <div style={{ marginBottom: 22 }}>
-      <div style={{ fontSize: 13.5, fontWeight: 500, marginBottom: 4 }}>{label}</div>
-      {hint ? <div style={{ fontSize: 12, color: "#8FA3BC", marginBottom: 8 }}>{hint}</div> : <div style={{ height: 4 }} />}
+    <div className="field">
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: hint ? 5 : 10 }}>{label}</div>
+      {hint && <div style={{ fontSize: 12.5, color: "var(--dim)", lineHeight: 1.55, marginBottom: 10 }}>{hint}</div>}
       {children}
     </div>
   );

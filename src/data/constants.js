@@ -1,9 +1,10 @@
-// Color palette
+// Mirrored as CSS custom properties on .app-root.
 export const C = {
-  night: "#0B1626", slate: "#13233A", cell: "#1C3554", cellLit: "#2C4E7A",
-  gold: "#F5B62E", goldSoft: "#F5B62E22", copper: "#E08E45",
-  green: "#5BC98C", greenSoft: "#5BC98C22", teal: "#4CC3D9", tealSoft: "#4CC3D922",
-  text: "#EAF0F7", dim: "#8FA3BC", line: "#22385A",
+  night: "#060D18", slate: "#0E1B2E", cell: "#16283F", cellLit: "#305379",
+  gold: "#F6B93B", goldSoft: "#F6B93B1C", copper: "#F29B61",
+  green: "#68DCA7", greenSoft: "#68DCA719", teal: "#62D2E5", tealSoft: "#62D2E519",
+  text: "#EEF4FB", dim: "#A0B4CD", line: "#233B57",
+  goldBright: "#FFDC83", glass: "#0E1B2EDB", shadow: "0 12px 36px #02081538",
 };
 
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

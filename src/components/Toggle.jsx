@@ -1,12 +1,11 @@
-export default function Toggle({ active, onClick, children, color = "#F5B62E", small }) {
+import { C } from "../data/constants.js";
+
+export default function Toggle({ active, onClick, children, color = C.gold, small }) {
   return (
-    <button onClick={onClick}
+    <button className="btn toggle" onClick={onClick} aria-pressed={active}
       style={{
-        flex: small ? "none" : 1, padding: small ? "6px 12px" : "9px 0", borderRadius: 8, cursor: "pointer",
-        fontSize: small ? 12.5 : 13.5, fontFamily: "inherit", fontWeight: 500,
-        background: active ? `${color}22` : "transparent",
-        border: `1px solid ${active ? color : "#22385A"}`,
-        color: active ? color : "#8FA3BC",
+        flex: small ? "0 1 auto" : 1, padding: small ? "7px 12px" : "9px 4px",
+        fontSize: small ? 12.5 : 13.5, "--accent": color,
       }}>
       {children}
     </button>

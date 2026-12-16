@@ -27,7 +27,7 @@ function MonthCell({ month, value, onChange }) {
         {...handlers}
         style={{
           background: C.night, color: C.text,
-          border: `1px solid ${C.line}`, borderRadius: 6,
+          border: `1px solid ${C.line}`, borderRadius: 11,
           padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace",
           width: "100%", minWidth: 0, boxSizing: "border-box",
         }} />
@@ -53,7 +53,7 @@ export default function MonthlyUsageGrid({ values, onChange, onFillEven, onClear
       {/* 12 across on wide screens, wrapping down gracefully on narrow ones */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(62px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fit, minmax(76px, 1fr))",
         gap: 6, marginBottom: 10,
       }}>
         {MONTHS.map((m, i) => (
@@ -64,13 +64,13 @@ export default function MonthlyUsageGrid({ values, onChange, onFillEven, onClear
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
         <button onClick={onFillEven}
           style={{ background: "transparent", border: `1px solid ${C.gold}66`, color: C.gold,
-            borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+            borderRadius: 11, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
           Fill evenly from annual total
         </button>
         {active && (
           <button onClick={onClear}
             style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim,
-              borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+              borderRadius: 11, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
             Clear all
           </button>
         )}
@@ -79,7 +79,7 @@ export default function MonthlyUsageGrid({ values, onChange, onFillEven, onClear
       {/* read-only annual sum, so the rep can sanity-check against the bill */}
       <div style={{
         display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-        padding: "8px 11px", marginBottom: 10, borderRadius: 8,
+        padding: "8px 11px", marginBottom: 10, borderRadius: 14,
         background: active ? C.greenSoft : "transparent",
         border: `1px solid ${active ? `${C.green}55` : C.line}`,
       }}>

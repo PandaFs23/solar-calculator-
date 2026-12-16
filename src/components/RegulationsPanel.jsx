@@ -21,7 +21,7 @@ function CategoryRow({ label, items, funFact, isOpen, onToggle }) {
         onClick={onToggle}
         aria-expanded={isOpen}
         style={{
-          width: "100%", display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 4px",
+          width: "100%", display: "flex", alignItems: "flex-start", gap: 10, padding: "16px 4px",
           background: "transparent", border: "none", borderBottom: `1px solid ${C.line}`,
           cursor: "pointer", textAlign: "left", fontFamily: "inherit", color: C.text,
         }}
@@ -104,7 +104,7 @@ export default function RegulationsPanel({ stateCode }) {
         onClick={() => setOpen(true)}
         style={{
           display: "block", width: "100%", marginTop: -14, marginBottom: 22, padding: "9px 12px",
-          borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600,
+          borderRadius: 14, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600,
           background: "transparent", border: `1px solid ${C.gold}66`, color: C.gold,
         }}
       >
@@ -114,7 +114,7 @@ export default function RegulationsPanel({ stateCode }) {
       {open && (
         <div className="regs-overlay" onClick={() => setOpen(false)}>
           <div
-            className="regs-panel" role="dialog" aria-modal="true"
+            className="regs-panel reveal" role="dialog" aria-modal="true"
             aria-label={`Solar rules & incentives in ${stateName}`}
             onClick={(e) => e.stopPropagation()}
             style={{ background: C.slate, border: `1px solid ${C.line}`, boxShadow: "0 20px 60px rgba(0,0,0,.5)", display: "flex", flexDirection: "column" }}
@@ -127,7 +127,7 @@ export default function RegulationsPanel({ stateCode }) {
                 )}
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close" title="Close"
-                style={{ padding: "6px 10px", borderRadius: 8, cursor: "pointer", fontFamily: "inherit", fontSize: 13, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, flexShrink: 0 }}>
+                style={{ padding: "6px 10px", borderRadius: 14, cursor: "pointer", fontFamily: "inherit", fontSize: 13, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, flexShrink: 0 }}>
                 <X size={14} />
               </button>
             </div>
