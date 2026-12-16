@@ -33,27 +33,37 @@ const COM_ADVANCED_DEFAULTS = {
   rateEscalation: RATE_ESCALATION, exportRate: EXPORT_RATE,
 };
 
+const surface = {
+  minWidth: 0, padding: 24, borderRadius: 20, border: `1px solid ${C.line}`,
+  background: `linear-gradient(180deg, ${C.cell}55, transparent 280px), ${C.slate}`,
+  boxShadow: `0 12px 32px ${C.night}33`,
+};
+const labelStyle = { fontSize: 12, fontWeight: 600, letterSpacing: 1.6, color: C.gold };
+const divider = { ...labelStyle, borderTop: `1px solid ${C.line}`, paddingTop: 24, margin: "28px 0 18px" };
+const inset = { padding: "clamp(14px, 3vw, 22px)", borderRadius: 14, background: `${C.night}99`, border: `1px solid ${C.line}` };
+const chartTooltip = { background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, color: C.text, fontSize: 13 };
+
 function SiteInput({ label, value, onChange }) {
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <span style={{ fontSize: 11, color: C.dim }}>{label}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0, justifyContent: "space-between" }}>
+      <span style={{ fontSize: 13.5, color: C.dim }}>{label}</span>
       <input type="number" min={0} value={value || ""} placeholder="0"
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", minHeight: 44, fontSize: 15, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
     </label>
   );
 }
 function ConstInput({ label, value, step, min, max, decimals, onChange }) {
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <span style={{ fontSize: 11, color: C.dim }}>{label}</span>
+    <label style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0, justifyContent: "space-between" }}>
+      <span style={{ fontSize: 13.5, color: C.dim }}>{label}</span>
       <input type="number" step={step} min={min} max={max}
         value={typeof value === "number" ? value.toFixed(decimals) : value}
         onChange={(e) => {
           const v = Number(e.target.value);
           if (!isNaN(v)) onChange(Math.max(min, Math.min(max, v)));
         }}
-        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 6, padding: "6px 8px", fontSize: 13, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
+        style={{ background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", minHeight: 44, fontSize: 15, fontFamily: "'IBM Plex Mono', monospace", width: "100%", minWidth: 0, boxSizing: "border-box" }} />
     </label>
   );
 }
@@ -279,30 +289,35 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
   return (
     <>
-      <div className="app-screen" style={{ maxWidth: 1040, margin: "0 auto", padding: "0 20px 64px" }}>
-        <h1 style={{ fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 700, margin: "4px 0 8px", lineHeight: 1.15 }}>
-          Commercial solar &amp; storage
-        </h1>
-        <p style={{ color: C.dim, maxWidth: 680, margin: "0 0 20px", fontSize: 15, lineHeight: 1.6 }}>
-          Commercial bills have two parts — energy (per kWh) and demand (per kW). Solar offsets the energy line;
-          batteries clip the monthly peaks that drive the demand line. All rates and costs below are estimates — verify against the actual tariff.
-        </p>
-
-        {/* save report bar */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-          <input type="text" value={businessName} placeholder="Business name (for the report)"
-            onChange={(e) => setBusinessName(e.target.value)}
-            style={{ flex: "1 1 220px", maxWidth: 320, background: C.slate, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "9px 12px", fontSize: 14, fontFamily: "inherit" }} />
-          <button onClick={() => window.print()}
-            style={{
-              display: "flex", alignItems: "center", gap: 8, padding: "9px 18px", borderRadius: 8,
-              background: C.gold, border: "none", color: C.night, fontFamily: "inherit",
-              fontSize: 14, fontWeight: 700, cursor: "pointer",
-            }}>
-            <Printer size={16} /> Save PDF report
-          </button>
-          <span className="mono" style={{ fontSize: 11, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
-        </div>
+      <div className="app-screen" style={{ fontSize: 14, lineHeight: 1.5, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere", maxWidth: 1040, margin: "0 auto", padding: "0 20px 72px" }}>
+        <header className="reveal" style={{ margin: "12px 0 24px" }}>
+          <span className="mono" style={{ ...labelStyle, display: "inline-block", background: C.goldSoft, border: `1px solid ${C.gold}44`, borderRadius: 99, padding: "5px 12px" }}>
+            COMMERCIAL DESIGN
+          </span>
+          <h1 className="text-gradient" style={{
+            width: "fit-content", fontSize: "clamp(32px, 4vw, 46px)", fontWeight: 700, letterSpacing: "-0.04em",
+            margin: "14px 0 10px", lineHeight: 1.1, textWrap: "balance",
+            backgroundImage: `linear-gradient(110deg, ${C.text} 33%, ${C.gold})`,
+            backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+          }}>
+            Commercial solar &amp; storage
+          </h1>
+          <p style={{ color: C.dim, margin: "0 0 22px", fontSize: 15, lineHeight: 1.6 }}>Estimate energy and demand costs, then compare solar and storage. Verify rates against the actual tariff.</p>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <input type="text" value={businessName} placeholder="Business name (for the report)"
+              onChange={(e) => setBusinessName(e.target.value)}
+              style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 360, height: 46, background: `${C.slate}99`, color: C.text, border: `1px solid ${C.line}`, borderRadius: 12, padding: "0 16px", fontSize: 15, fontFamily: "inherit" }} />
+            <button className="lift" onClick={() => window.print()}
+              style={{
+                display: "flex", justifyContent: "center", alignItems: "center", gap: 9, padding: "0 20px", minHeight: 46, borderRadius: 12,
+                background: `linear-gradient(115deg, ${C.gold} 25%, ${C.copper})`, boxShadow: `0 6px 20px ${C.gold}22`,
+                border: "none", color: C.night, fontFamily: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer",
+              }}>
+              <Printer size={17} /> Save PDF report
+            </button>
+            <span style={{ fontSize: 14, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
+          </div>
+        </header>
 
         {/* Basic / Advanced view pill */}
         <div role="tablist" aria-label="Detail level" style={{ display: "inline-flex", gap: 3, padding: 3, border: `1px solid ${C.line}`, borderRadius: 999, background: C.slate, marginBottom: 20 }}>
@@ -310,7 +325,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
             <button key={m} role="tab" aria-selected={viewMode === m} onClick={() => setViewMode(m)}
               style={{
                 display: "flex", alignItems: "center", gap: 6,
-                padding: "6px 14px", fontSize: 12.5, fontFamily: "inherit", fontWeight: 600, cursor: "pointer",
+                padding: "10px 18px", minHeight: 44, fontSize: 13.5, fontFamily: "inherit", fontWeight: 600, cursor: "pointer",
                 background: viewMode === m ? C.goldSoft : "transparent",
                 color: viewMode === m ? C.gold : C.dim,
                 border: `1px solid ${viewMode === m ? C.gold : "transparent"}`,
@@ -321,11 +336,12 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
           ))}
         </div>
 
-        <div style={{ display: "grid", gap: 24 }}>
-          <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+        <div style={{ display: "grid", gap: 28, gridTemplateColumns: "minmax(0, 1fr)" }}>
+          <div style={{ display: "grid", gap: 24, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
 
             {/* ---- inputs ---- */}
-            <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+            <div className="reveal" style={{ ...surface, "--d": "60ms" }}>
+              <h2 className="mono" style={{ ...labelStyle, margin: "0 0 20px" }}>SITE & UTILITY</h2>
               <Field label="Business address" hint="Type to see address suggestions — picking one pulls a year of measured solar data for the exact site">
                 <div style={{ position: "relative" }}>
                   <div style={{ display: "flex", gap: 8 }}>
@@ -336,7 +352,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                       style={{ flex: 1, background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "9px 12px", fontSize: 14, fontFamily: "inherit", minWidth: 0 }} />
                     <button onClick={lookupAddress} disabled={geoState === "loading"}
                       style={{
-                        display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 8,
+                        display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "9px 14px", borderRadius: 10,
                         background: C.goldSoft, border: `1px solid ${C.gold}`, color: C.gold,
                         fontFamily: "inherit", fontSize: 13.5, fontWeight: 500, cursor: geoState === "loading" ? "wait" : "pointer", whiteSpace: "nowrap",
                       }}>
@@ -356,7 +372,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                             display: "flex", alignItems: "center", gap: 8, width: "100%", textAlign: "left",
                             padding: "9px 12px", background: "transparent", border: "none",
                             borderTop: i > 0 ? `1px solid ${C.line}` : "none",
-                            color: C.text, fontSize: 13, fontFamily: "inherit", cursor: "pointer",
+                            color: C.text, fontSize: 13.5, fontFamily: "inherit", cursor: "pointer",
                           }}
                           onMouseEnter={(e) => e.currentTarget.style.background = C.goldSoft}
                           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}>
@@ -368,14 +384,14 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                   )}
                 </div>
                 {geoMsg && (
-                  <div className="mono" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.6, color: geoState === "done" ? C.green : geoState === "error" ? C.copper : C.dim }}>
+                  <div className="mono" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.6, color: geoState === "done" ? C.green : geoState === "error" ? C.copper : C.dim }}>
                     {geoMsg}
                   </div>
                 )}
                 {sitePos && geoState === "done" && (
                   <div style={{ marginTop: 10 }}>
                     <AerialView la={sitePos.la} lo={sitePos.lo} />
-                    <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginTop: 4 }}>Roof view of the located property — check usable roof area, HVAC units, and shading</div>
+                    <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>Roof view of the located property — check usable roof area, HVAC units, and shading</div>
                     {propType?.propertyType === "residential" && !suppressedAddresses?.has(propType.addr) && (
                       <ModeSuggestionBanner osmLabel={propType.osmLabel} targetMode="residential"
                         onSwitch={() => { suppressAddress?.(propType.addr); onSwitchMode?.("residential"); }}
@@ -387,7 +403,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
               <Field label="State">
                 <select value={stateSel} onChange={(e) => pickState(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {STATES.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
               </Field>
@@ -396,24 +412,24 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
               <Field label="Utility">
                 <select value={utilityId} onChange={(e) => pickUtility(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {UTILITIES.filter((u) => u.st === stateSel || u.id === "custom").map((u) => (
                     <option key={u.id} value={u.id}>{u.name} — {u.region}</option>
                   ))}
                 </select>
-                <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 8 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8 }}>
                   {sunHrs} sun hrs/day{geoState === "done" ? " (measured at this address)" : " (regional default — use the address lookup for measured data)"}
                 </div>
               </Field>
 
               <Field label="Rate schedule" hint={schedule.note || "Pick the plan from the bill — or set custom rates below"}>
                 <select value={scheduleId} onChange={(e) => pickSchedule(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {schedules.map((sch) => (
                     <option key={sch.id} value={sch.id}>{sch.name}{sch.rate != null ? ` — ~$${sch.rate.toFixed(2)}/kWh + $${sch.demandRate}/kW·mo` : ""}</option>
                   ))}
                 </select>
-                <div className="mono" style={{ fontSize: 11, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 8, lineHeight: 1.7 }}>
                   Commercial tariff lookup:{" "}
                   <a href="https://apps.openei.org/USURDB/" target="_blank" rel="noopener noreferrer" style={{ color: C.gold, textDecoration: "underline" }}>OpenEI rate database</a>
                   {" · "}
@@ -427,6 +443,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                 </div>
               </Field>
 
+              <h2 className="mono" style={divider}>USAGE & DEMAND</h2>
               <Field label="How do you want to enter usage?">
                 <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
                   <Toggle active={inputMode === "kwh"} onClick={() => setInputMode("kwh")}>Annual kWh</Toggle>
@@ -434,13 +451,13 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                 </div>
                 {inputMode === "kwh" ? (
                   <>
-                    <div style={{ fontSize: 13, color: C.dim, marginBottom: 8 }}>Annual energy from the bills (kWh) — the most accurate way to size</div>
+                    <div style={{ fontSize: 13.5, color: C.dim, marginBottom: 8 }}>Annual energy from the bills (kWh) — the most accurate way to size</div>
                     <NumInput prefix="kWh" value={annualKwh} min={5000} max={5000000} step={1000} onChange={setAnnualKwh} />
                     <Slider value={annualKwh} min={20000} max={1000000} step={5000} onChange={setAnnualKwh} />
                   </>
                 ) : (
                   <>
-                    <div style={{ fontSize: 13, color: C.dim, marginBottom: 8 }}>Total monthly bill including the demand line — energy usage is backed out from the rates below</div>
+                    <div style={{ fontSize: 13.5, color: C.dim, marginBottom: 8 }}>Total monthly bill including the demand line — energy usage is backed out from the rates below</div>
                     <NumInput prefix="$" value={monthlyBill} min={100} max={100000} step={100} onChange={setMonthlyBill} />
                     <Slider value={monthlyBill} min={500} max={25000} step={100} onChange={setMonthlyBill} />
                   </>
@@ -477,25 +494,26 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
               </Field>
 
               {/* blended-rate decomposition — demand charges are where batteries earn their keep */}
-              <div style={{ margin: "0 -24px 22px", padding: "16px 24px", background: C.night, borderTop: `1px solid ${C.line}`, borderBottom: `1px solid ${C.line}` }}>
+              <div style={{ ...inset, marginBottom: 24 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                   <Gauge size={15} color={C.gold} />
-                  <span className="mono" style={{ fontSize: 11.5, letterSpacing: 2, color: C.dim }}>ANNUAL BILL DECOMPOSITION</span>
+                  <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>ANNUAL BILL DECOMPOSITION</span>
                 </div>
-                <div className="mono" style={{ fontSize: 12.5, lineHeight: 2 }}>
+                <div className="mono" style={{ display: "grid", gap: 12, fontSize: 13.5, lineHeight: 1.6 }}>
                   <span style={{ color: C.gold }}>Energy: {fmt(r.usageKwh)} kWh × ${energyRate.toFixed(2)} = ${fmt(r.annualEnergyCost)}/yr</span>
-                  <br /><span style={{ color: C.teal }}>Demand: {fmt(peakKw)} kW × ${demandRate.toFixed(2)} × 12 = ${fmt(r.annualDemandCost)}/yr ({fmt(r.demandShare * 100)}% of the bill)</span>
-                  <br /><span style={{ color: C.text }}>Total ${fmt(r.annualBill)}/yr → blended ${r.blendedRate.toFixed(3)}/kWh</span>
+                  <span style={{ color: C.teal }}>Demand: {fmt(peakKw)} kW × ${demandRate.toFixed(2)} × 12 = ${fmt(r.annualDemandCost)}/yr ({fmt(r.demandShare * 100)}% of the bill)</span>
+                  <span style={{ paddingTop: 12, borderTop: `1px solid ${C.line}`, fontWeight: 600, color: C.text }}>Total ${fmt(r.annualBill)}/yr → blended ${r.blendedRate.toFixed(3)}/kWh</span>
                 </div>
-                <div style={{ height: 10, borderRadius: 5, background: C.slate, border: `1px solid ${C.line}`, overflow: "hidden", display: "flex", marginTop: 8 }}>
-                  <div style={{ width: `${(1 - r.demandShare) * 100}%`, background: `linear-gradient(90deg, ${C.copper}, ${C.gold})` }} />
+                <div style={{ height: 12, borderRadius: 99, background: C.slate, border: `1px solid ${C.line}`, overflow: "hidden", display: "flex", marginTop: 8 }}>
+                  <div style={{ width: `${(1 - r.demandShare) * 100}%`, background: `linear-gradient(90deg, ${C.copper}, ${C.gold} 85%, ${C.gold})` }} />
                   <div style={{ width: `${r.demandShare * 100}%`, background: C.teal }} />
                 </div>
-                <div className="mono" style={{ fontSize: 10.5, color: C.dim, marginTop: 4 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>
                   <span style={{ color: C.gold }}>■</span> energy &nbsp; <span style={{ color: C.teal }}>■</span> demand
                 </div>
               </div>
 
+              <h2 className="mono" style={divider}>SOLAR DESIGN</h2>
               <Field label={`Solar self-consumption: ${Math.round(selfCons * 100)}%`}
                 hint="Share of solar output used on-site. Commercial load is daytime-coincident, so 70–85% is typical (vs ~35% residential). Surplus exports at the low export rate.">
                 <Slider value={selfCons} min={0.5} max={0.95} step={0.05} onChange={setSelfCons} />
@@ -506,7 +524,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                 <Slider value={r.nPanels} min={0} max={Math.max(120, r.autoPanels + 30)} step={1} onChange={(v) => setPanels(v)} />
                 {panels !== null && (
                   <button onClick={() => setPanels(null)}
-                    style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                     Reset to auto size
                   </button>
                 )}
@@ -514,7 +532,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
               <Field label="Panel product (large-format commercial)" hint={panelProd.note}>
                 <select value={panelProdId} onChange={(e) => setPanelProdId(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {[...new Set(COMMERCIAL_PANEL_PRODUCTS.map((p) => p.mfr))].map((m) => (
                     <optgroup key={m} label={m}>
                       {COMMERCIAL_PANEL_PRODUCTS.filter((p) => p.mfr === m).map((p) => (
@@ -527,7 +545,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
               <Field label="Inverter system (three-phase)" hint={invProd.note}>
                 <select value={invProdId} onChange={(e) => setInvProdId(e.target.value)}
-                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                  style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                   {COMMERCIAL_INVERTER_PRODUCTS.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} — {p.deviceEff}% device / {Math.round(p.derate * 1000) / 10}% system</option>
                   ))}
@@ -544,7 +562,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                 </div>
                 {cpwOverride !== null && (
                   <button onClick={() => setCpwOverride(null)}
-                    style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                    style={{ marginTop: 8, background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                     Reset to auto tier (${tierCostPerWatt(r.actualKw).toFixed(2)}/W)
                   </button>
                 )}
@@ -558,8 +576,8 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                     <span style={{ fontSize: 13.5, fontWeight: 500 }}>MACRS 5-yr depreciation (estimate — not tax advice)</span>
                   </div>
                   <button onClick={() => setMacrsOn(!macrsOn)} aria-pressed={macrsOn}
-                    style={{ width: 46, height: 26, borderRadius: 13, cursor: "pointer", position: "relative", background: macrsOn ? C.green : "#22385A", border: "none", transition: "background .2s" }}>
-                    <span style={{ position: "absolute", top: 3, left: macrsOn ? 23 : 3, width: 20, height: 20, borderRadius: "50%", background: "#EAF0F7", transition: "left .2s" }} />
+                    style={{ flexShrink: 0, width: 46, height: 26, borderRadius: 13, cursor: "pointer", position: "relative", background: macrsOn ? C.green : "#22385A", border: "none", transition: "background .2s" }}>
+                    <span style={{ position: "absolute", top: 3, left: macrsOn ? 23 : 3, width: 20, height: 20, borderRadius: "50%", background: C.text, transition: "left .2s" }} />
                   </button>
                 </div>
                 {macrsOn && (
@@ -567,7 +585,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                     <Field label={`Combined tax rate: ${Math.round(taxRate * 100)}%`} hint="Federal + state marginal rate applied to the depreciable basis (basis = cost − ½ × ITC)">
                       <Slider value={taxRate} min={0.10} max={0.45} step={0.01} onChange={setTaxRate} />
                     </Field>
-                    <div className="mono" style={{ fontSize: 11.5, color: C.green, lineHeight: 1.8 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.green, lineHeight: 1.8 }}>
                       Basis ${fmt(r.macrsBasis)} × {Math.round(taxRate * 100)}% ≈ ${fmt(r.macrsBenefit)} tax benefit
                       <br />Effective after-tax cost: ${fmt(r.effectiveCost)} — confirm with the business's tax professional
                     </div>
@@ -589,7 +607,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                   <div style={{ marginTop: 16 }}>
                     <Field label="Battery product" hint={battProd.note}>
                       <select value={battProdId} onChange={(e) => setBattProdId(e.target.value)}
-                        style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
+                        style={{ width: "100%", background: C.night, color: C.text, border: `1px solid ${C.line}`, minHeight: 44, borderRadius: 10, padding: "10px 12px", fontSize: 13.5, fontFamily: "inherit", cursor: "pointer" }}>
                         {BATTERY_PRODUCTS.map((p) => (
                           <option key={p.id} value={p.id}>{p.name} — {p.unitKwh} kWh / {p.unitKw} kW (~${p.price.toLocaleString()}/unit)</option>
                         ))}
@@ -606,7 +624,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                       hint="How much of the monthly peak the battery tries to clip. Deeper shaves need more energy capacity — sizing here assumes a ~3-hour peak window; real 15-minute interval data is needed to guarantee a level.">
                       <Slider value={shaveDepth} min={0.1} max={0.5} step={0.05} onChange={setShaveDepth} />
                     </Field>
-                    <div className="mono" style={{ fontSize: 11.5, color: C.teal, lineHeight: 1.8, paddingBottom: 18 }}>
+                    <div className="mono" style={{ fontSize: 12, color: C.teal, lineHeight: 1.8, paddingBottom: 18 }}>
                       Clips ~{r.clippedKw.toFixed(1)} kW off the {fmt(peakKw)} kW peak → billed demand ~{r.newPeakKw.toFixed(1)} kW
                       <br />Demand savings: ~${fmt(r.demandSavings)}/yr at ${demandRate.toFixed(2)}/kW·mo
                       <br />Adds ${fmt(r.battCost)} to system cost (ITC-eligible)
@@ -620,44 +638,55 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
             {/* ---- system + demand panel ----
                  sticky-results (App.jsx) pins this alongside the inputs on
                  wide screens so the live numbers stay on screen while editing */}
-            <div className="sticky-results" style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24, display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>PROPOSED SYSTEM</span>
-                <span className="mono" style={{ fontSize: 13, color: C.gold }}>
+            <div className="sticky-results reveal" style={{ ...surface, "--d": "120ms" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center", paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
+                <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>PROPOSED SYSTEM</h2>
+                <span className="mono" style={{ fontSize: 14, color: C.gold }}>
                   {r.nPanels} × {panelW} W · {fmt(r.actualKw, 1)} kW
                 </span>
               </div>
 
-              <div style={{ margin: "10px 0 18px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                  <span style={{ fontSize: 13, color: C.dim }}>Energy offset</span>
-                  <span className="mono" style={{ fontSize: 15, fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
+              <div style={{ margin: "20px 0 22px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 12 }}>
+                  <span style={{ fontSize: 15, color: C.dim }}>Energy offset</span>
+                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
                 </div>
-                <div style={{ height: 10, borderRadius: 5, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden" }}>
-                  <div style={{ width: `${Math.min(r.offsetPct, 100)}%`, height: "100%", background: `linear-gradient(90deg, ${C.copper}, ${C.gold})`, transition: "width .3s ease" }} />
+                <div style={{ height: 12, borderRadius: 99, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden" }}>
+                  <div style={{ width: `${Math.min(r.offsetPct, 100)}%`, height: "100%", background: `linear-gradient(90deg, ${C.copper}, ${C.gold} 85%, ${C.gold})`, transition: "width .35s ease-out" }} />
                 </div>
-                <div className="mono" style={{ fontSize: 11.5, color: C.dim, marginTop: 5 }}>
+                <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 5 }}>
                   {fmt(r.selfUsedKwh)} kWh self-consumed at ${energyRate.toFixed(2)} · {fmt(r.exportedKwh)} kWh exported at ${EXPORT_RATE.toFixed(2)}
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 4, flex: 1, alignContent: "start" }}>
+              <dl style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, margin: "0 0 24px" }}>
+                {[
+                  ["ENERGY / YR", `$${fmt(r.annualEnergyCost)}`, C.gold],
+                  ["DEMAND / YR", `$${fmt(r.annualDemandCost)}`, C.teal],
+                ].map(([label, value, color]) => (
+                  <div key={label} style={{ ...inset, padding: "14px 12px" }}>
+                    <dt className="mono" style={{ fontSize: 12, letterSpacing: 1, color: C.dim }}>{label}</dt>
+                    <dd style={{ margin: "6px 0 0", fontWeight: 650, fontSize: "clamp(16px, 2vw, 21px)", color }}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 4, alignContent: "start", maxWidth: 360, marginInline: "auto" }}>
                 {Array.from({ length: shownNew }).map((_, i) => (
                   <div key={`n-${shownNew}-${i}`} className="cell" title="Panel"
-                    style={{ aspectRatio: "1 / 1.4", borderRadius: 3, background: `linear-gradient(160deg, ${C.cellLit}, ${C.cell})`, border: `1px solid ${C.line}`, animationDelay: `${i * 8}ms` }} />
+                    style={{ aspectRatio: "1 / 1.24", borderRadius: 5, boxShadow: `inset 0 1px 0 ${C.text}22`, background: `linear-gradient(160deg, ${C.cellLit}, ${C.cell})`, border: `1px solid ${C.line}`, animationDelay: `${i * 8}ms` }} />
                 ))}
               </div>
               {overflow > 0 && <div className="mono" style={{ fontSize: 12, color: C.dim, marginTop: 6 }}>+ {overflow} more panels</div>}
 
               {/* demand analysis */}
-              <div style={{ marginTop: 16, padding: "14px 16px", borderRadius: 10, background: hasBatt ? C.tealSoft : C.night, border: `1px solid ${hasBatt ? C.teal + "55" : C.line}` }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: hasBatt ? C.teal : C.dim, marginBottom: 8 }}>DEMAND ANALYSIS</div>
-                <div className="mono" style={{ fontSize: 12.5, lineHeight: 1.9 }}>
+              <div style={{ marginTop: 24, padding: 18, borderRadius: 14, background: hasBatt ? C.tealSoft : C.night, border: `1px solid ${hasBatt ? C.teal + "55" : C.line}` }}>
+                <div className="mono" style={{ fontSize: 12, letterSpacing: 1.5, color: hasBatt ? C.teal : C.dim, marginBottom: 8 }}>DEMAND ANALYSIS</div>
+                <div className="mono" style={{ fontSize: 13.5, lineHeight: 1.9 }}>
                   <span style={{ color: C.text }}>▸ Billed peak today: {fmt(peakKw)} kW → ${fmt(r.annualDemandCost)}/yr in demand charges</span>
                   {hasBatt ? (
                     <>
                       <br /><span style={{ color: C.teal }}>▸ Battery clips ~{r.clippedKw.toFixed(1)} kW → new billed peak ~{r.newPeakKw.toFixed(1)} kW</span>
-                      <br /><span style={{ color: C.teal }}>▸ Demand savings ~${fmt(r.demandSavings)}/yr</span>
+                      <strong style={{ display: "block", marginTop: 12, fontSize: 16, color: C.teal }}> Demand savings ~${fmt(r.demandSavings)}/yr</strong>
                     </>
                   ) : (
                     <><br /><span style={{ color: C.dim }}>▸ Add a battery to clip monthly peaks — at ${demandRate.toFixed(0)}/kW·mo every clipped kW saves ${fmt(demandRate * 12)}/yr</span></>
@@ -666,9 +695,9 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
               </div>
 
               {/* exact equipment list */}
-              <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: 8, background: C.night, border: `1px solid ${C.line}` }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 6 }}>EXACT EQUIPMENT FOR THIS FACILITY</div>
-                <div className="mono" style={{ fontSize: 12.5, lineHeight: 1.9 }}>
+              <div style={{ marginTop: 24, padding: 18, borderRadius: 14, background: C.night, border: `1px solid ${C.line}` }}>
+                <div className="mono" style={{ fontSize: 12, letterSpacing: 1.5, color: C.dim, marginBottom: 6 }}>EXACT EQUIPMENT FOR THIS FACILITY</div>
+                <div className="mono" style={{ fontSize: 13.5, lineHeight: 1.9 }}>
                   <span style={{ color: C.gold }}>▸ {r.nPanels} × {panelProd.mfr} {panelProd.name} ({panelW} W)</span> = {fmt(r.actualKw, 1)} kW solar
                   {r.nPanels > 0 && <><br /><span style={{ color: C.gold }}>▸ {invProd.name}</span></>}
                   {hasBatt && <><br /><span style={{ color: C.teal }}>▸ {battUnits} × {battProd.name}</span> = {r.battKwhEff.toFixed(1)} kWh / {r.battKw.toFixed(1)} kW</>}
@@ -680,24 +709,24 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
 
           {/* ---- Advanced controls ---- */}
           {viewMode === "advanced" && (
-            <div style={{ background: C.slate, border: `1px solid ${C.gold}44`, borderRadius: 14, padding: 24 }}>
+            <div className="reveal" style={{ ...surface, "--d": "180ms" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, justifyContent: "space-between", flexWrap: "wrap" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <Sliders size={16} color={C.gold} />
-                  <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.gold }}>ADVANCED PARAMETERS</span>
+                  <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>ADVANCED PARAMETERS</h2>
                 </div>
                 <button onClick={() => setAdvOverrides(COM_ADVANCED_DEFAULTS)}
-                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, padding: "5px 10px", fontSize: 11.5, cursor: "pointer", fontFamily: "inherit" }}>
+                  style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                   Reset all to defaults
                 </button>
               </div>
-              <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+              <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
                 Every calculation constant editable. All prices remain estimates until distributor pricing is loaded.
               </p>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>MONTHLY kWh USAGE (Jan–Dec)</div>
-                <p style={{ fontSize: 12.5, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>MONTHLY kWh USAGE (Jan–Dec)</h3>
+                <p style={{ fontSize: 14, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
                   When any value is &gt; 0 the sum becomes the annual energy usage. Leaving all zeros uses the Basic-tab input.
                 </p>
                 <MonthlyUsageGrid values={monthlyUsageKwh}
@@ -709,35 +738,35 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                   onClear={() => setMonthlyUsageKwh(Array(12).fill(0))} />
               </div>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>TRACKED FACILITIES (up to 5)</div>
-                <p style={{ fontSize: 12.5, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>TRACKED FACILITIES (up to 5)</h3>
+                <p style={{ fontSize: 14, color: C.dim, margin: "0 0 12px", lineHeight: 1.6 }}>
                   Multi-site portfolio tracking. Combined production sums across facilities. Persists per browser.
                 </p>
                 <ExistingSystemsPanel systems={additionalSystems} setSystems={setAdditionalSystems}
                   aggregateKwh={additionalSystems.reduce((s, x) => s + ((Number(x.measuredKwh) > 0) ? Number(x.measuredKwh) : Number(x.ratedKw || 0) * sunHrs * 0.8 * 365), 0)} />
               </div>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>SITE IRRADIANCE (NASA POWER)</div>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SITE IRRADIANCE (NASA POWER)</h3>
                 <IrradiancePanel sitePos={sitePos}
                   irradiance={irradiance} setIrradiance={setIrradiance}
                   useIrr={useIrr} setUseIrr={setUseIrr} />
               </div>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
+              <div style={{ ...inset, marginTop: 24 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                   <Trees size={14} color={C.dim} />
-                  <span className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim }}>SHADING OBSTACLES</span>
+                  <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SHADING OBSTACLES</h3>
                 </div>
                 <ShadingEditor obstacles={obstacles} setObstacles={setObstacles}
                   shadeFactor={shadeFactor || Array(12).fill(0)}
                   hasLocation={!!sitePos} />
               </div>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10, marginBottom: 18 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>SITE-SPECIFIC INPUTS (feasibility)</div>
-                <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>SITE-SPECIFIC INPUTS (feasibility)</h3>
+                <div style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))" }}>
                   <SiteInput label="Available roof (sq ft)" value={siteFeas.availableRoofSqft}
                     onChange={(v) => setSiteFeas({ ...siteFeas, availableRoofSqft: v })} />
                   <SiteInput label="Roof capacity (psf)" value={siteFeas.roofPsfCapacity}
@@ -751,9 +780,9 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
                 </div>
               </div>
 
-              <div style={{ padding: 14, background: C.night, border: `1px solid ${C.line}`, borderRadius: 10 }}>
-                <div className="mono" style={{ fontSize: 11, letterSpacing: 1.5, color: C.dim, marginBottom: 10 }}>CALCULATION CONSTANTS</div>
-                <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+              <div style={{ ...inset, marginTop: 24 }}>
+                <h3 className="mono" style={{ ...labelStyle, margin: "0 0 12px", color: C.teal }}>CALCULATION CONSTANTS</h3>
+                <div style={{ display: "grid", gap: 20, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
                   <ConstInput label="Federal ITC (%)" value={advOverrides.taxCredit * 100}
                     step={1} min={0} max={50} decimals={0}
                     onChange={(v) => setAdvOverrides({ ...advOverrides, taxCredit: v / 100 })} />
@@ -775,10 +804,10 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
           )}
 
           {/* ---- charts ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "240ms" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>PRODUCTION OVER TIME</span>
-              <div style={{ display: "flex", gap: 8 }}>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>PRODUCTION OVER TIME</h2>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <Toggle active={chartView === "monthly"} onClick={() => setChartView("monthly")} small>Monthly production</Toggle>
                 <Toggle active={chartView === "savings"} onClick={() => setChartView("savings")} small>25-year savings</Toggle>
               </div>
@@ -788,37 +817,43 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
               <ResponsiveContainer>
                 {chartView === "monthly" ? (
                   <ComposedChart data={r.monthly} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                    <CartesianGrid stroke={C.line} strokeDasharray="3 3" vertical={false} />
+                    <defs>
+                      <linearGradient id="commercialSolar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={C.gold} />
+                        <stop offset="100%" stopColor={C.gold} stopOpacity={0.18} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke={C.line} strokeOpacity={0.6} strokeWidth={0.8} strokeDasharray="3 6" vertical={false} />
                     <XAxis dataKey="month" tick={{ fill: C.dim, fontSize: 12 }} axisLine={{ stroke: C.line }} tickLine={false} />
                     <YAxis tick={{ fill: C.dim, fontSize: 12 }} axisLine={false} tickLine={false} unit=" kWh" width={80} />
-                    <Tooltip contentStyle={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 13 }} labelStyle={{ color: C.text }}
+                    <Tooltip contentStyle={chartTooltip} cursor={{ fill: C.tealSoft, stroke: C.line }} labelStyle={{ color: C.text }}
                       formatter={(v, name) => [`${v.toLocaleString()} kWh`, name]} />
                     <Legend wrapperStyle={{ fontSize: 13 }} />
-                    <Bar dataKey="solar" name="Solar production" fill={C.gold} radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="solar" name="Solar production" legendType="rect" fill="url(#commercialSolar)" radius={[6, 6, 0, 0]} />
                     <Line dataKey="usage" name="Facility usage" stroke={C.copper} strokeWidth={2.5} dot={{ r: 3, fill: C.copper }} />
                   </ComposedChart>
                 ) : (
                   <AreaChart data={r.savings} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
                     <defs>
                       <linearGradient id="comSavedGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={C.green} stopOpacity={0.4} />
-                        <stop offset="100%" stopColor={C.green} stopOpacity={0.03} />
+                        <stop offset="0%" stopColor={C.teal} stopOpacity={0.45} />
+                        <stop offset="100%" stopColor={C.teal} stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke={C.line} strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid stroke={C.line} strokeOpacity={0.6} strokeWidth={0.8} strokeDasharray="3 6" vertical={false} />
                     <XAxis dataKey="year" tick={{ fill: C.dim, fontSize: 12 }} axisLine={{ stroke: C.line }} tickLine={false} label={{ value: "Years", fill: C.dim, fontSize: 12, dy: 14 }} />
                     <YAxis tick={{ fill: C.dim, fontSize: 12 }} axisLine={false} tickLine={false} width={80} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                    <Tooltip contentStyle={{ background: C.night, border: `1px solid ${C.line}`, borderRadius: 8, fontSize: 13 }} labelStyle={{ color: C.text }}
+                    <Tooltip contentStyle={chartTooltip} cursor={{ fill: C.tealSoft, stroke: C.line }} labelStyle={{ color: C.text }}
                       labelFormatter={(y) => `Year ${y}`} formatter={(v, name) => [`$${v.toLocaleString()}`, name]} />
                     <Legend wrapperStyle={{ fontSize: 13 }} />
-                    <Area dataKey="saved" name="Cumulative savings (energy + demand)" stroke={C.green} strokeWidth={2.5} fill="url(#comSavedGrad)" />
+                    <Area dataKey="saved" name="Cumulative savings (energy + demand)" stroke={C.teal} strokeWidth={2.5} fill="url(#comSavedGrad)" />
                     <ReferenceLine y={r.effectiveCost} stroke={C.gold} strokeDasharray="6 4"
                       label={{ value: `System cost $${fmt(r.effectiveCost)}`, fill: C.gold, fontSize: 12, position: "insideTopRight" }} />
                   </AreaChart>
                 )}
               </ResponsiveContainer>
             </div>
-            <p className="mono" style={{ fontSize: 11.5, color: C.dim, margin: "12px 0 0" }}>
+            <p className="mono" style={{ fontSize: 12, color: C.dim, margin: "12px 0 0" }}>
               {chartView === "monthly"
                 ? "Commercial usage runs flatter across the year than residential; solar output still peaks in summer."
                 : `Rates rise ${RATE_ESCALATION * 100}%/yr, panels degrade 0.5%/yr. Break-even ~${fmt(r.payback, 1)} yrs${macrsOn ? " (after-tax cost incl. MACRS estimate)" : ""}.`}
@@ -826,7 +861,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
           </div>
 
           {/* ---- results ---- */}
-          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
             <Stat icon={<Percent size={16} color={offsetColor} />} label="Energy offset" value={`${fmt(Math.min(r.offsetPct, 999))}%`}
               sub={`of ${fmt(r.usageKwh)} kWh/yr`} accent={offsetColor} />
             <Stat icon={<Zap size={16} color={C.gold} />} label="System size" value={`${fmt(r.actualKw, 1)} kW`} sub={`${r.nPanels} × ${panelW} W panels`} />
@@ -843,17 +878,17 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
             <Stat icon={<TrendingUp size={16} color={C.green} />} label="25-year savings" value={`$${fmt(r.savings25)}`} sub="with rate escalation" accent={C.green} />
           </div>
 
-          <p style={{ color: C.dim, fontSize: 12.5, lineHeight: 1.6, margin: 0 }}>
+          <p style={{ color: C.dim, fontSize: 14, lineHeight: 1.6, margin: 0 }}>
             All numbers are estimates for a first conversation, not a quote. Commercial rate schedules and demand charges vary widely — pull the actual tariff (links above) and 12 months of bills with the demand line. Panel and inverter specs marked "placeholder — confirm" await the owner's product database; installed $/W uses size-tier estimates, not distributor pricing. MACRS depreciation is an estimate and not tax advice — model it with the business's CPA. Demand-shave results assume a ~3-hour peak window; guaranteeing a shave level requires 15-minute interval data.
           </p>
 
           {/* ---- Feasibility panel ---- */}
-          <div style={{ background: C.slate, border: `1px solid ${feasibility.summary.errors > 0 ? C.copper : C.line}`, borderRadius: 14, padding: 24 }}>
+          <div className="reveal" style={{ ...surface, "--d": "300ms", borderColor: feasibility.summary.errors > 0 ? C.copper : C.line }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <Gauge size={16} color={feasibility.summary.errors > 0 ? C.copper : C.green} />
-              <span className="mono" style={{ fontSize: 12, letterSpacing: 2, color: C.dim }}>BUILD FEASIBILITY</span>
+              <h2 className="mono" style={{ ...labelStyle, margin: 0, color: C.text }}>BUILD FEASIBILITY</h2>
             </div>
-            <p style={{ fontSize: 13, color: C.dim, margin: "0 0 16px", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: C.dim, margin: "0 0 22px", lineHeight: 1.6 }}>
               Site-specific rules (roof area, service size, interconnect cap) fire only when their inputs are supplied in the Advanced tab.
             </p>
             <FeasibilityPanel result={feasibility} />
