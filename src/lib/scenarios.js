@@ -15,7 +15,7 @@ const text = value => typeof value === "string" && value.trim().length > 0;
 
 export function isValidSnapshot(obj) {
   return record(obj) && obj.v === 1 && text(obj.id) && text(obj.label)
-    && ["residential", "commercial"].includes(obj.module)
+    && ["residential", "commercial", "balcony"].includes(obj.module)
     && Number.isInteger(obj.createdAt) && obj.createdAt >= 0 && obj.createdAt <= 8640000000000000
     && record(obj.inputs) && record(obj.metrics)
     && METRIC_ROWS.every(({ key }) => Number.isFinite(obj.metrics[key])

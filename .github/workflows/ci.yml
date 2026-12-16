@@ -24,3 +24,9 @@ jobs:
         run: npm run lint -- --max-warnings 15
       - name: Regression checks
         run: npm run check-regression
+      - name: Feasibility checks
+        run: npm run check-feasibility
+      - name: Balcony model checks
+        run: npm run check-balcony
+      - name: Scenario store checks
+        run: npm run check-scenarios

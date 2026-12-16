@@ -25,27 +25,32 @@ A solar + storage sales calculator with two modes: **Residential** (the original
 
 ```
 src/
-  App.jsx                        # thin shell: header, Residential|Commercial pill, both modules
-                                 #   (both stay mounted; inactive hidden with display:none so
-                                 #    state survives switches and only the active print report prints)
+  App.jsx                        # thin shell: masthead, Residential|Commercial|Balcony switch
+                                 #   (all modules stay mounted; inactive hidden with display:none
+                                 #    so state survives switches and only the active print report prints)
   modules/
     ResidentialCalculator.jsx    # the original calculator
     CommercialCalculator.jsx     # commercial module (see model below)
+    BalconyCalculator.jsx        # balcony / plug-in kit mode (SB 868; see model below)
   components/                    # shared UI: AerialView, Toggle, Field, MiniInput, NumInput,
-                                 #   Slider, Stat, Section, ModeSuggestionBanner, RegulationsPanel
+                                 #   Slider, Stat, Section, ModeSuggestionBanner, RegulationsPanel,
+                                 #   ScenarioBar, ScenarioCompare, AnimatedNumber
   data/
-    constants.js                 # colors, seasonal factors, calc constants
+    constants.js                 # colors (C tokens), seasonal factors, calc constants
     utilities.js                 # 100+ utilities, rate schedules, getSchedules(u, commercial=false)
     products.js                  # residential panels/inverters/batteries (specs from owner DB v17e)
     commercialProducts.js        # large-format panels (>500 W), 3-phase inverters, $/W cost tiers
     appliances.js, configs.js    # household loads, system-config presets
     regulations.js                # solar rules & incentives directory (see below)
+    balconyKits.js, balconyStates.js  # generic plug-in kit presets; per-state legality + citations
   hooks/
     useNumberDraft.js            # THE numeric-input fix: hold the raw string while focused,
                                  #   parse/clamp on blur. NumInput, MiniInput and the monthly
                                  #   grid all route through it — do not hand-roll a fourth
                                  #   numeric input that coerces on every keystroke
     useLocalStorage.js
+    useScenarios.js              # saved scenario list synced to localStorage (sc.scenarios.v1)
+    useCountUp.js                # rAF count-up for AnimatedNumber (reduced-motion aware)
   lib/
     geo.js                       # Geoapify (primary) + Nominatim (keyless fallback) geocoding,
                                  #   Open-Meteo irradiance, utility-territory guess,
@@ -55,14 +60,45 @@ src/
                                  #   aggregation) — shared by the editor and the model
     solarMath.js                 # computeResidential() — pure, the entire residential model
     commercialMath.js            # computeCommercial() — pure, the entire commercial model
+    balconyMath.js               # computeBalcony() — pure, the plug-in kit model (1,200 W AC cap)
+    scenarios.js                 # snapshot schema, localStorage store, share-link encode/decode
+  index.css                      # global design system: C tokens as CSS variables, .card/.glass/
+                                 #   .lift/.reveal/.text-gradient/.chip/.btn utilities, print rules
 scripts/
   check-links.mjs                # verifies every URL in src/data/regulations.js (see below)
   check-regression.mjs           # asserts the verified regression scenario + the honest-data
                                  #   invariants (see "Regression guard" below)
+  check-feasibility.mjs          # NEC ampacity / AC-current consistency checks
+  check-balcony.mjs              # balcony model reference scenario + invariants
+  check-scenarios.mjs            # scenario schema, share links, cap/store behaviour
+  npm run check                  # runs all four model check scripts
 server.js                        # optional local API (port 3001); solar-calculator.js = CLI engine
 ```
 
 The pure functions in `lib/*Math.js` are the calculation ground truth — UI files should not contain sizing/economics math.
+
+## Balcony / plug-in mode (SB 868, California)
+
+Third top-level mode for plug-in PV kits, built to the 2026-09-30 SB 868 framework (effective 2027-01-01, interconnection exemption sunsets 2030-01-01):
+
+- **Hard cap: 1,200 W AC aggregated per dwelling** (the inverter AC output, not the DC nameplate — a 1,600 W DC / 1,200 W AC kit is fine). `computeBalcony` caps `effectiveAcKw` at 1.2 and flags `overLimit` instead of silently computing a 2 kW "legal" result.
+- **Derate** is the same convention as the other models: `deviceEff × 0.88`, applied exactly once; `irradiance` (flat `sunHrs` or NASA 12-month series) replaces PSH only; shade is a monthly loss.
+- **Onsite consumption only** (no export payment modelled for CA). Self-consumption share is entered directly; an optional battery charges from surplus only, one cycle/day, and only *delivered* kWh offsets retail cost (`deliveredKwh`), storage losses are reported separately.
+- **Federal 25D is gone** for property placed in service after 2025-12-31 — the module's tax credit defaults to **0** and is editable. Never default it to 30%.
+- **States**: `src/data/balconyStates.js` holds status, citation URL and verified date per state (CA legal; the other nine from the SIA Policy tracker labelled "verify before relying"). Treat every entry as an estimate needing re-verification, not legal advice.
+- Kit presets in `balconyKits.js` are generic, editable examples (not owner-DB products, not certification claims); prices are labelled estimates.
+- Mount factors (vertical rail 0.65 / tilted 1.08 / flat 1.0) are screening estimates relative to horizontal GHI, not a transposition model.
+
+## Scenarios (save & compare)
+
+`ScenarioBar` (under each module's hero) saves the current design's headline metrics into `localStorage` key `sc.scenarios.v1` (newest 3, shared across all three modes, `scenarios.css` hides it in print). `ScenarioCompare` renders a `<dialog>` table with best-value highlighting (`bestValue` in `lib/scenarios.js`; ties and `better: "none"` rows are never marked). Snapshots are validated (`isValidSnapshot`, module in residential|commercial|balcony) and share-link encode/decode (`encodeSnapshot`/`decodeSnapshot`) returns `null` on anything invalid — never throws.
+
+## Design system (src/index.css + constants.js)
+
+- `C` in `constants.js` is the single palette; `App.jsx` mirrors every key onto `.app-root` as a CSS variable (`var(--gold)`, `var(--line)` …). Use `C.*` in module inline styles, CSS vars in stylesheets.
+- Utility classes: `.card`, `.glass`, `.lift`, `.reveal` (with `style={{"--d": "80ms"}}` stagger), `.text-gradient`, `.chip`, `.btn` / `.btn-gold` / `.btn-ghost`, `.control`, `.mono`.
+- All motion is guarded by `@media (prefers-reduced-motion: reduce)`. Keep the print rules at the bottom of `index.css` intact — screen UI is hidden, `.print-report` is shown.
+- App shell: `modes` array in `App.jsx` drives the tablist, sliding indicator and mounted panels. All modules stay mounted; inactive ones are `display:none`.
 
 ## Commercial model assumptions (all editable in the UI)
 

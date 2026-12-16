@@ -34,6 +34,8 @@ import ShadingEditor from "../components/ShadingEditor.jsx";
 import IrradiancePanel from "../components/IrradiancePanel.jsx";
 import FeasibilityPanel from "../components/FeasibilityPanel.jsx";
 import LiveSummaryBar from "../components/LiveSummaryBar.jsx";
+import ScenarioBar from "../components/ScenarioBar.jsx";
+import AnimatedNumber from "../components/AnimatedNumber.jsx";
 
 const ADVANCED_DEFAULTS = {
   degradation: DEGRADATION, costPerWatt: COST_PER_WATT, taxCredit: TAX_CREDIT,
@@ -557,6 +559,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
             <span style={{ fontSize: 14, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
           </div>
         </header>
+
+        <ScenarioBar module="residential" result={r} />
 
         {/* Basic / Advanced view pill */}
         <div role="tablist" aria-label="Detail level" style={{ display: "inline-flex", gap: 3, padding: 3, border: `1px solid ${C.line}`, borderRadius: 999, background: C.slate, marginBottom: 20 }}>
@@ -1099,7 +1103,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               <div style={{ margin: "20px 0 22px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 12 }}>
                   <span style={{ fontSize: 15, color: C.dim }}>{hasExisting ? "Combined bill offset" : "Estimated bill offset"}</span>
-                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
+                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}><AnimatedNumber value={Math.min(r.offsetPct, 999)} format={(n) => `${fmt(n)}%`} /></span>
                 </div>
                 <div style={{ height: 12, borderRadius: 99, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden", display: "flex" }}>
                   {hasExisting && (
@@ -1357,7 +1361,7 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                   }}>
                   <div style={{ fontSize: 14.5, fontWeight: 700, color: sysConfig === c.id ? C.gold : C.text, marginBottom: 6 }}>{c.name}</div>
                   <div style={{ fontSize: 13.5, color: C.dim, lineHeight: 1.55, marginBottom: 8 }}>{c.blurb}</div>
-                  <div className="mono" style={{ fontSize: 12, color: sysConfig === c.id ? C.gold : "#5B7292", lineHeight: 1.5 }}>{c.sets}</div>
+                  <div className="mono" style={{ fontSize: 12, color: sysConfig === c.id ? C.gold : C.dim, lineHeight: 1.5 }}>{c.sets}</div>
                 </button>
               ))}
             </div>

@@ -2,6 +2,8 @@ import { BatteryCharging, Plug, ShieldCheck, Sun, TrendingUp, Zap } from "lucide
 import { Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Field from "../components/Field.jsx";
 import NumInput from "../components/NumInput.jsx";
+import ScenarioBar from "../components/ScenarioBar.jsx";
+import AnimatedNumber from "../components/AnimatedNumber.jsx";
 import Section from "../components/Section.jsx";
 import Slider from "../components/Slider.jsx";
 import Stat from "../components/Stat.jsx";
@@ -15,7 +17,11 @@ import { computeBalcony } from "../lib/balconyMath.js";
 
 const fmt = n => n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const dollars = n => `$${fmt(n)}`;
-const card = { minWidth: 0, background: C.slate, border: `1px solid ${C.line}`, borderRadius: 14, padding: 24 };
+const card = {
+  minWidth: 0, padding: "clamp(16px, 3vw, 26px)", border: `1px solid ${C.line}`, borderRadius: 18,
+  background: `linear-gradient(145deg, #ffffff06, transparent 65%), ${C.slate}`,
+  boxShadow: `inset 0 1px #ffffff06, ${C.shadow}`,
+};
 const note = { color: C.dim, fontSize: 13, lineHeight: 1.55 };
 const pair = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 130px),1fr))", gap: 10 };
 const row = { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" };
@@ -67,7 +73,7 @@ function Results({ r, settings, priceInput }) {
     <div style={{ background: `linear-gradient(120deg, ${C.goldSoft}, transparent)`, borderRadius: 12, padding: 18 }}>
       <div className="mono" style={{ ...row, fontSize: 12, color: C.gold, letterSpacing: 1 }}><Sun size={18} /> YEAR ONE · ESTIMATE</div>
       <div aria-live="polite" style={{ fontSize: "clamp(34px,5vw,50px)", fontWeight: 700, margin: "8px 0" }}>
-        {fmt(r.annualKwh)} <span style={{ fontSize: 19, color: C.gold }}>kWh</span>
+        <AnimatedNumber value={r.annualKwh} format={fmt} /> <span style={{ fontSize: 19, color: C.gold }}>kWh</span>
       </div>
       <strong style={{ color: C.green }}>{dollars(r.annualSavings)} saved</strong> · {fmt(r.billOffsetPct)}% bill offset
       <div style={{ ...note, marginTop: 8 }}>{panelCount} × {panelWatts} W panels · {fmt(acKw * 1000)} W AC<br />
@@ -147,10 +153,33 @@ export default function BalconyCalculator() {
         .balcony :is(button, summary, a):hover { filter: brightness(1.15); }
       }
     `}</style>
-    <h1 style={{ fontSize: "clamp(28px,4vw,38px)", margin: "20px 0 6px", letterSpacing: -1 }}>Balcony <span style={{ color: C.gold }}>/</span> Plug-in Solar</h1>
-    <p style={{ ...note, fontSize: 15, margin: "0 0 24px" }}>Compare small solar kits and see how much of your daytime electricity they could cover. <a href="#balcony-results">View estimate ↓</a></p>
+    <header className="reveal" style={{ margin: "12px 0 18px" }}>
+      <span className="mono" style={{
+        display: "inline-block", fontSize: 11.5, letterSpacing: 1.6, color: C.gold,
+        background: C.goldSoft, border: `1px solid ${C.gold}44`, borderRadius: 99, padding: "5px 12px",
+      }}>
+        BALCONY / PLUG-IN SOLAR
+      </span>
+      <h1 className="text-gradient" style={{
+        width: "fit-content", fontSize: "clamp(32px, 4vw, 46px)", fontWeight: 700, letterSpacing: "-0.04em",
+        margin: "14px 0 10px", lineHeight: 1.1, textWrap: "balance",
+        backgroundImage: `linear-gradient(110deg, ${C.text} 33%, ${C.gold})`,
+        backgroundClip: "text", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+      }}>
+        Plug-in solar, sized honestly
+      </h1>
+      <p style={{ ...note, fontSize: 15, margin: "0 0 4px" }}>
+        Compare small solar kits and see how much of your daytime electricity they could cover.{" "}
+        <a href="#balcony-results">View estimate ↓</a>
+      </p>
+    </header>
+    <ScenarioBar module="balcony" metrics={{
+      systemKw: s.acKw, panels: s.panelCount, offsetPct: r.billOffsetPct,
+      annualProdKwh: r.annualKwh, netCost: r.netCost, payback: r.payback,
+      savings25: r.savings25, usageKwh: s.monthlyUsage * 12,
+    }} />
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 300px),1fr))", gap: 24 }}>
-      <div style={card}>
+      <div className="reveal" style={{ ...card, "--d": "60ms" }}>
         <Heading number="01">Local rules</Heading>
         <Field label="State" hint="Changing state updates rules, not your sun hours or rates.">
           <select aria-label="State" style={select} value={s.state} onChange={e => update({ state: e.target.value })}>

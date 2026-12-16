@@ -11,7 +11,10 @@
     "lint": "eslint src/",
     "check-links": "node scripts/check-links.mjs",
     "check-regression": "node scripts/check-regression.mjs",
-    "check-feasibility": "node scripts/check-feasibility.mjs"
+    "check-feasibility": "node scripts/check-feasibility.mjs",
+    "check-balcony": "node scripts/check-balcony.mjs",
+    "check-scenarios": "node scripts/check-scenarios.mjs",
+    "check": "npm run check-regression && npm run check-feasibility && npm run check-balcony && npm run check-scenarios"
   },
   "dependencies": {
     "lucide-react": "^0.462.0",
