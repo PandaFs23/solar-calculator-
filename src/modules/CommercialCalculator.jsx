@@ -26,6 +26,8 @@ import MonthlyUsageGrid from "../components/MonthlyUsageGrid.jsx";
 import ExistingSystemsPanel from "../components/ExistingSystemsPanel.jsx";
 import ShadingEditor from "../components/ShadingEditor.jsx";
 import IrradiancePanel from "../components/IrradiancePanel.jsx";
+import ScenarioBar from "../components/ScenarioBar.jsx";
+import AnimatedNumber from "../components/AnimatedNumber.jsx";
 import FeasibilityPanel from "../components/FeasibilityPanel.jsx";
 
 const COM_ADVANCED_DEFAULTS = {
@@ -318,6 +320,8 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
             <span style={{ fontSize: 14, color: C.dim }}>Opens the print dialog — choose "Save as PDF"</span>
           </div>
         </header>
+
+        <ScenarioBar module="commercial" result={r} />
 
         {/* Basic / Advanced view pill */}
         <div role="tablist" aria-label="Detail level" style={{ display: "inline-flex", gap: 3, padding: 3, border: `1px solid ${C.line}`, borderRadius: 999, background: C.slate, marginBottom: 20 }}>
@@ -649,7 +653,7 @@ export default function CommercialCalculator({ onSwitchMode, onLocated, suppress
               <div style={{ margin: "20px 0 22px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 12 }}>
                   <span style={{ fontSize: 15, color: C.dim }}>Energy offset</span>
-                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}>{fmt(Math.min(r.offsetPct, 999))}%</span>
+                  <span className="mono" style={{ fontSize: "clamp(32px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-0.05em", fontWeight: 700, color: offsetColor }}><AnimatedNumber value={Math.min(r.offsetPct, 999)} format={(n) => `${fmt(n)}%`} /></span>
                 </div>
                 <div style={{ height: 12, borderRadius: 99, background: C.night, border: `1px solid ${C.line}`, overflow: "hidden" }}>
                   <div style={{ width: `${Math.min(r.offsetPct, 100)}%`, height: "100%", background: `linear-gradient(90deg, ${C.copper}, ${C.gold} 85%, ${C.gold})`, transition: "width .35s ease-out" }} />

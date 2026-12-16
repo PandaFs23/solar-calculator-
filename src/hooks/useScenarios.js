@@ -24,6 +24,14 @@ function commit(items) {
   publish(items, saveScenarios(items));
 }
 
+// Called from App.jsx when a share link (#scenario=…) is opened. It must go
+// through publish() — the module-level `state` above is initialised before
+// App's module body runs, so writing localStorage directly would leave every
+// already-subscribed ScenarioBar showing the old list.
+export function importScenario(snap) {
+  if (snap) commit(addScenario(state.items, snap));
+}
+
 export function useScenarios(module) {
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
   return {

@@ -1,13 +1,28 @@
 import { useState, useRef } from "react";
-import { Sun, House, Building2 } from "lucide-react";
+import { Sun, House, Building2, Plug } from "lucide-react";
 import { C } from "./data/constants.js";
 import ResidentialCalculator from "./modules/ResidentialCalculator.jsx";
 import CommercialCalculator from "./modules/CommercialCalculator.jsx";
+import BalconyCalculator from "./modules/BalconyCalculator.jsx";
+import { decodeSnapshot } from "./lib/scenarios.js";
+import { importScenario } from "./hooks/useScenarios.js";
+
+// A share link carries one scenario in the hash (#scenario=<base64url>). Import
+// it before the first render so ScenarioBar mounts with the new chip already
+// in its list, then drop the hash so a refresh doesn't re-import a duplicate.
+{
+  const match = window.location.hash.match(/^#scenario=([A-Za-z0-9_-]+)$/);
+  if (match) {
+    importScenario(decodeSnapshot(match[1]));
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
 
 const palette = Object.fromEntries(Object.entries(C).map(([key, value]) => [`--${key}`, value]));
 const modes = [
   { id: "residential", label: "Residential", Icon: House, Calculator: ResidentialCalculator },
   { id: "commercial", label: "Commercial", Icon: Building2, Calculator: CommercialCalculator },
+  { id: "balcony", label: "Balcony", Icon: Plug, Calculator: BalconyCalculator },
 ];
 
 function ModeSwitch({ mode, setMode }) {

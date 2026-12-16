@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef } from "react";
-import { X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, Link2, X } from "lucide-react";
 import { C } from "../data/constants.js";
-import { bestValue, LIMIT, metricRowsFor, metricValue } from "../lib/scenarios.js";
+import { bestValue, encodeSnapshot, LIMIT, metricRowsFor, metricValue } from "../lib/scenarios.js";
 import "./scenarios.css";
 
 const theme = {
@@ -46,6 +46,19 @@ export default function ScenarioCompare({ open, onClose, items, onRemove, onClea
   const dialog = useRef(null);
   const close = useRef(null);
   const title = useId();
+  const [copiedId, setCopiedId] = useState(null);
+  async function share(item) {
+    const code = encodeSnapshot(item);
+    if (!code) return;
+    const url = `${window.location.origin}${window.location.pathname}#scenario=${code}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(item.id);
+      setTimeout(() => setCopiedId(id => (id === item.id ? null : id)), 1600);
+    } catch {
+      window.prompt("Copy this scenario link:", url);
+    }
+  }
   useEffect(() => {
     if (!open) return;
     const node = dialog.current;
@@ -82,6 +95,9 @@ export default function ScenarioCompare({ open, onClose, items, onRemove, onClea
                 <th scope="col" key={item.id}>
                   <div className="sc-name">
                     <span>{item.label}</span>
+                    <button type="button" aria-label={`Copy link for ${item.label}`} title="Copy a share link for this scenario" onClick={() => share(item)}>
+                      {copiedId === item.id ? <Check size={15} color={C.green} /> : <Link2 size={15} />}
+                    </button>
                     <button type="button" aria-label={`Remove ${item.label}`} onClick={() => {
                       onRemove(item.id);
                       if (columns.length <= 2) onClose();
