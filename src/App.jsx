@@ -6,6 +6,8 @@ import CommercialCalculator from "./modules/CommercialCalculator.jsx";
 import BalconyCalculator from "./modules/BalconyCalculator.jsx";
 import { decodeSnapshot } from "./lib/scenarios.js";
 import { importScenario } from "./hooks/useScenarios.js";
+import { decodeDesign, loadDesigns, saveDesigns, upsertDesign } from "./lib/designerStore.js";
+import { stateFromDesignDoc } from "./components/designer/design.js";
 
 // A share link carries one scenario in the hash (#scenario=<base64url>). Import
 // it before the first render so ScenarioBar mounts with the new chip already
@@ -14,6 +16,23 @@ import { importScenario } from "./hooks/useScenarios.js";
   const match = window.location.hash.match(/^#scenario=([A-Za-z0-9_-]+)$/);
   if (match) {
     importScenario(decodeSnapshot(match[1]));
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
+// A 3D-design share link (#design=<base64url>): load the design into the
+// designer's persisted state before it mounts, and keep a copy in the user's
+// saved designs so they can return to what they had before.
+{
+  const match = window.location.hash.match(/^#design=([A-Za-z0-9_-]+)$/);
+  if (match) {
+    const doc = decodeDesign(match[1]);
+    if (doc) {
+      try {
+        window.localStorage.setItem("sc.designer.v1", JSON.stringify(stateFromDesignDoc(doc)));
+        saveDesigns(upsertDesign(loadDesigns(), doc));
+      } catch { /* storage unavailable — the link still resolves */ }
+    }
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 }

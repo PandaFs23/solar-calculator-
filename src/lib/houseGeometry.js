@@ -430,6 +430,8 @@ export function orientationFactor(surface, lat = 34.05, lon = -118.24) {
 export function estimateDesign({
   surfaces = [], arrays = [], psh = 5, panelWatts = 430, lat = 34.05, lon = -118.24,
   derate = DESIGNER_DERATE, usageKwh = 0, rate = 0, costPerWatt = 2.75, taxCredit = 0,
+  // Optional shade loss per surface: { [surfaceId]: number | { annual } } (0..1).
+  shade = null,
 } = {}) {
   const byId = surfaces instanceof Map ? surfaces : new Map(surfaces.map((s) => [s.id, s]));
   const rows = [];
@@ -442,10 +444,12 @@ export function estimateDesign({
     const w = num(a.panelWatts, panelWatts);
     const f = orientationFactor(surface, lat, lon);
     const aKw = (count * w) / 1000;
-    const kwh = aKw * num(psh, 5) * 365 * num(derate, DESIGNER_DERATE) * f;
+    const shadeEntry = shade ? shade[surface.id] : null;
+    const shadeLoss = clamp(typeof shadeEntry === "number" ? shadeEntry : num(shadeEntry?.annual, 0), 0, 1);
+    const kwh = aKw * num(psh, 5) * 365 * num(derate, DESIGNER_DERATE) * f * (1 - shadeLoss);
     const row = {
       surfaceId: surface.id, kind: surface.kind, name: surface.name, count, panelWatts: w,
-      kw: r3(aKw), factor: f, annualKwh: Math.round(kwh),
+      kw: r3(aKw), factor: f, shadeLoss: r3(shadeLoss), annualKwh: Math.round(kwh),
       tiltDeg: surface.tiltDeg, azimuthDeg: surface.azimuthDeg,
     };
     // Sum the reported rows so totals, offset and savings reconcile. Pricing
@@ -459,6 +463,7 @@ export function estimateDesign({
     kw: r3(kw), panels,
     annualKwh,
     orientationAvg: kw > 0 ? r3(rows.reduce((s, r) => s + r.factor * r.kw, 0) / kw) : 0,
+    shadeAvg: kw > 0 ? r3(rows.reduce((s, r) => s + (r.shadeLoss ?? 0) * r.kw, 0) / kw) : 0,
     offsetPct: usageKwh > 0 ? r3((annualKwh / usageKwh) * 100) : null,
     annualSavings: rate > 0 ? Math.round(annualKwh * rate) : 0,
     grossCost: Math.round(grossCost),
