@@ -1,21 +1,136 @@
-// STUB — replaced by the designer-UI agent's full 3D Designer module.
+import { useMemo, useState } from "react";
+import { Box, Check, House, Plus, RotateCcw, Undo2 } from "lucide-react";
+import ArrayEditor from "../components/designer/ArrayEditor.jsx";
+import DesignControls from "../components/designer/DesignControls.jsx";
 import { C } from "../data/constants.js";
-import { DEFAULT_HOUSE, buildHouse } from "../lib/houseGeometry.js";
+import { ALL_PANEL_PRODUCTS } from "../data/products.js";
+import useLocalStorage from "../hooks/useLocalStorage.js";
+import { buildHouse, estimateDesign } from "../lib/houseGeometry.js";
+import { DEFAULT_DESIGN, fitArray, newArray, placeableSurfaces, previewSun, today } from "../components/designer/design.js";
 import HouseScene from "../components/designer/HouseScene.jsx";
+import DesignResults from "../components/designer/DesignResults.jsx";
+import "../components/designer/designer.css";
 
-export default function Designer3D() {
-  const geometry = buildHouse(DEFAULT_HOUSE);
-  return (
-    <div className="app-screen" style={{ fontSize: 14, lineHeight: 1.5, maxWidth: 1040, margin: "0 auto", padding: "0 20px 72px", color: C.text }}>
-      <header className="reveal" style={{ margin: "12px 0 24px" }}>
-        <span className="mono" style={{ display: "inline-block", fontSize: 11.5, letterSpacing: 1.6, color: C.gold, background: C.goldSoft, border: `1px solid ${C.gold}44`, borderRadius: 99, padding: "5px 12px" }}>
-          3D DESIGNER
-        </span>
-        <h1 className="text-gradient" style={{ width: "fit-content", fontSize: "clamp(32px, 4vw, 46px)", fontWeight: 700, letterSpacing: "-0.04em", margin: "14px 0 10px", lineHeight: 1.1 }}>
-          Model the house. Place the arrays.
-        </h1>
-      </header>
-      <HouseScene house={geometry.cfg} surfaces={geometry.surfaces} arrays={[]} sun={{ altitudeDeg: 45, azimuthDeg: 180 }} />
+const defaultPanel = ALL_PANEL_PRODUCTS.find(p => p.id === DEFAULT_DESIGN.panelProdId);
+
+// The other shared mode props are for geocoding; here the user sets coordinates directly.
+export default function Designer3D({ onApplyDesign }) {
+  const [saved, setSaved] = useLocalStorage("sc.designer.v1", DEFAULT_DESIGN);
+  const [undo, setUndo] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [date, setDate] = useState(today);
+  const [time, setTime] = useState("12:00");
+  const design = { ...DEFAULT_DESIGN, ...saved };
+  const { house, rack, arrays, panelProdId, balconyTiltDeg, lat, lon, psh, usageKwh, rate, costPerWatt } = design;
+  const panel = ALL_PANEL_PRODUCTS.find(p => p.id === panelProdId) ?? defaultPanel;
+  const geometry = useMemo(() => buildHouse(house), [house]);
+  const surfaces = useMemo(() => placeableSurfaces(geometry, rack, balconyTiltDeg), [geometry, rack, balconyTiltDeg]);
+  const { sunNow, sunArc } = useMemo(() => previewSun(lat, lon, date, time), [lat, lon, date, time]);
+  const placements = useMemo(() => arrays.flatMap(array => {
+    const surface = surfaces.find(s => s.id === array.surfaceId);
+    return surface ? [fitArray(surface, array)] : [];
+  }), [arrays, surfaces]);
+  const selectedId = placements.some(p => p.array.id === selected) ? selected : null;
+  const est = useMemo(() => estimateDesign({
+    surfaces, arrays: placements.map(({ layout }) => layout), panelWatts: panel.watts,
+    lat, lon, psh, usageKwh, rate, costPerWatt, taxCredit: 0,
+  }), [surfaces, placements, panel, lat, lon, psh, usageKwh, rate, costPerWatt]);
+  const sceneArrays = useMemo(() => placements.map(({ array, layout, surface }) => ({
+    id: array.id, surfaceId: surface.id, kind: surface.kind, count: layout.count, panels: layout.panels,
+    kw: est.arrays.find(a => a.surfaceId === surface.id)?.kw ?? 0,
+  })), [placements, est]);
+
+  function update(change) {
+    const next = { ...design, ...change };
+    // Drop missing surfaces in the same edit so restoring a roof later cannot
+    // silently restore panels. No post-render state sync or transient estimate.
+    if (change.house || change.rack) {
+      const model = buildHouse(next.house);
+      next.house = model.cfg;
+      const valid = placeableSurfaces(model, next.rack, next.balconyTiltDeg);
+      next.arrays = next.arrays.filter(a => valid.some(s => s.id === a.surfaceId));
+    }
+    setUndo(next.arrays.length < arrays.length ? { design, date, time, selectedId } : null);
+    if (!next.arrays.some(a => a.id === selectedId)) setSelected(null);
+    setSaved(next);
+  }
+
+  function reset() {
+    setUndo({ design, date, time, selectedId });
+    setSaved(DEFAULT_DESIGN);
+    setDate(today());
+    setTime("12:00");
+    setSelected(null);
+  }
+
+  function restore() {
+    setSaved(undo.design);
+    setDate(undo.date);
+    setTime(undo.time);
+    setSelected(undo.selectedId);
+    setUndo(null);
+  }
+
+  function pickArray(id) {
+    setSelected(id);
+    if (id) document.getElementById(`designer-${id}`)?.scrollIntoView({ block: "nearest" });
+  }
+
+  function pickSurface(surfaceId) {
+    const surface = surfaces.find(s => s.id === surfaceId);
+    if (!surface) return pickArray(null);
+    const existing = sceneArrays.find(a => a.surfaceId === surface.id);
+    if (existing) return pickArray(existing.id);
+    const array = newArray(surface);
+    update({ arrays: [...arrays, array] });
+    setSelected(array.id);
+  }
+
+  return <main className="app-screen designer">
+    <header className="reveal">
+      <div className="ds-heading">
+        <span className="chip mono" style={{ color: C.gold, background: C.goldSoft, borderColor: `${C.gold}44`, letterSpacing: 1.6 }}>3D DESIGNER</span>
+        <div className="ds-actions">
+          {undo && <button className="btn" onClick={restore}><Undo2 size={15} aria-hidden="true" /> Undo</button>}
+          <button className="btn btn-ghost" onClick={reset}><RotateCcw size={15} aria-hidden="true" /> Reset design</button>
+        </div>
+      </div>
+      <h1 className="text-gradient">Model the house. Place the arrays.</h1>
+      <p>Design a rooftop, wall, ground-mount or balcony array on a house you model yourself.</p>
+    </header>
+    <nav className="glass ds-shortcuts" aria-label="Design shortcuts">
+      <a href="#designer-preview"><Box size={15} aria-hidden="true" />Preview</a>
+      <a href="#designer-house"><House size={15} aria-hidden="true" />House</a>
+      <a href="#designer-results">{est.kw > 0 && <strong>{est.kw} kW</strong>} Estimate</a>
+    </nav>
+    <div className="ds-workspace">
+      <div className="ds-model">
+        <section className="card reveal ds-stage" id="designer-preview" aria-label="House preview and placement">
+          <div className="ds-scene">
+            <HouseScene house={geometry.cfg} surfaces={surfaces} arrays={sceneArrays} sun={sunNow} sunArc={sunArc}
+              selectedArrayId={selectedId} onPickSurface={pickSurface} onPickArray={pickArray} />
+          </div>
+          <div className="ds-placement">
+            <h2 className="mono ds-label">Place an array</h2>
+            <div className="ds-chips">
+              {surfaces.map(s => {
+                const placed = sceneArrays.find(a => a.surfaceId === s.id);
+                const Icon = placed ? Check : Plus;
+                return <button key={s.id} className="btn" aria-pressed={!!placed && selectedId === placed.id}
+                  onClick={() => pickSurface(s.id)}>
+                  <Icon size={15} color={placed ? C.green : C.dim} aria-hidden="true" />{s.name}
+                </button>;
+              })}
+            </div>
+          </div>
+        </section>
+        <ArrayEditor placements={placements} sceneArrays={sceneArrays} panel={panel}
+          selectedId={selectedId} pickArray={setSelected} update={update} />
+      </div>
+      <DesignControls design={{ ...design, house: geometry.cfg }} update={update} date={date} time={time}
+        setDate={setDate} setTime={setTime} />
+      <DesignResults est={est} panel={panel} sun={sunNow} date={date} time={time}
+        costPerWatt={costPerWatt} rate={rate} onApplyDesign={onApplyDesign} />
     </div>
-  );
+  </main>;
 }

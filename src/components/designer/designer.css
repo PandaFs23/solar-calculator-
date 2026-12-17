@@ -1,0 +1,149 @@
+.designer {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.designer > header { margin: 12px 0 24px; }
+.designer h1 {
+  width: fit-content;
+  font-size: clamp(32px, 4vw, 46px);
+  margin: 14px 0 10px;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+.designer > header p { margin: 0; font-size: 15px; color: var(--dim); }
+.ds-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: 18px;
+  align-items: start;
+}
+.ds-model, .ds-controls { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.ds-heading, .ds-actions { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.ds-actions .btn { font-size: 13px; padding: 6px 10px; }
+.ds-shortcuts { display: none; }
+.ds-shortcuts a { color: var(--text); font-size: 13px; font-weight: 600; gap: 5px; text-decoration: none; }
+.ds-shortcuts strong { color: var(--goldBright); }
+.ds-controls label { display: block; min-width: 0; font-size: 13px; color: var(--dim); }
+.ds-roofs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-bottom: 18px; }
+.ds-roofs .toggle { flex-direction: column; gap: 4px; }
+.ds-pair, .ds-clock { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 10px; align-items: end; }
+.ds-controls .control { margin-top: 5px; width: 100% !important; font-size: 14px; padding: 9px; }
+.ds-number > div { margin-bottom: 0 !important; }
+.ds-number > div > span:empty { display: none; }
+.ds-clock { margin-top: 12px; grid-template-columns: 1.2fr 1fr; }
+.ds-clock input.control { padding-inline: 5px; font-size: 13px; }
+.ds-psh { padding-top: 16px; border-top: 1px solid var(--line); }
+.ds-psh strong { color: var(--goldBright); float: right; }
+.ds-psh input { clear: both; }
+.ds-controls .option-section { margin: 12px 0 0; padding: 4px 10px; border-radius: 12px; }
+.ds-controls .option-section .ds-label { margin: 0; letter-spacing: 1px; }
+.ds-controls .option-section > div { margin: 8px 0 10px !important; }
+.ds-controls .option-section p { margin-bottom: 0; }
+@media (min-width: 1160px) {
+  .ds-workspace { grid-template-columns: 306px minmax(0,1fr) 336px; }
+  .ds-model { grid-column: 2; grid-row: 1; position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+  .ds-controls { grid-column: 1; grid-row: 1; }
+}
+@media (min-width: 901px) and (max-width: 1159px) {
+  .ds-results { grid-area: 1 / 2 / span 2; }
+}
+@media (max-width: 1159px) {
+  .ds-shortcuts {
+    display: flex; position: sticky; top: 0; z-index: 5; align-items: center;
+    justify-content: space-between; gap: 8px; margin-bottom: 14px; padding: 2px 12px;
+    border: 1px solid var(--line); border-radius: 14px;
+  }
+}
+@media (max-width: 360px), (min-width: 1160px) {
+  .ds-clock { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 430px) {
+  .ds-actions { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .ds-actions .btn { padding-inline: 6px; }
+  .ds-shortcuts a { flex-wrap: wrap; justify-content: center; gap: 3px; }
+}
+.designer .card { padding: 20px; }
+.designer .ds-stage { padding: 0; }
+.ds-scene { width: 100%; min-height: 460px; display: grid; grid-template-columns: minmax(0,1fr); }
+.ds-placement { padding: 20px; }
+.ds-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0 14px;
+}
+.ds-chips { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ds-chips .btn { padding: 8px 12px; gap: 5px; font-size: 13px; border-radius: 22px; }
+.ds-chips .btn[aria-pressed=true] { color: var(--goldBright); background: var(--goldSoft); border-color: var(--gold); }
+.ds-note { color: var(--dim); font-size: 13px; line-height: 1.55; }
+.ds-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.designer .ds-results { background: linear-gradient(145deg, var(--goldSoft), transparent 38%), var(--slate); }
+.ds-total { font-size: clamp(38px, 4vw, 50px); line-height: 1.1; letter-spacing: -.045em; font-weight: 700; margin-bottom: 6px; }
+.ds-total small { font-size: 18px; letter-spacing: 0; color: var(--goldBright); }
+.ds-results dl { margin: 20px 0; }
+.ds-results dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+.ds-results dt { color: var(--dim); }
+.ds-results dd { margin: 0; font-size: 17px; font-weight: 600; }
+.ds-results .btn { width: 100%; }
+.ds-results .btn:disabled { background: var(--cell); color: var(--dim); }
+.ds-results :is(dl, table, .ds-sun) small { display: block; color: var(--dim); font-size: 12px; font-weight: 400; }
+.ds-results dl small { flex-basis: 100%; }
+.ds-results .ds-note:last-child { margin-bottom: 0; }
+.ds-results dl > div:first-child dd { color: var(--green); }
+.ds-sun { display: flex; gap: 10px; align-items: center; font-size: 13px; margin-top: 20px; padding-block: 15px; border-block: 1px solid var(--line); }
+.ds-sun svg { color: var(--gold); flex-shrink: 0; }
+.ds-breakdown { margin-top: 20px; width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+.ds-breakdown th, .ds-breakdown td { padding: 10px 0 10px 6px; border-bottom: 1px solid var(--line); font-weight: 500; vertical-align: top; white-space: nowrap; }
+.ds-breakdown th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.ds-breakdown thead { color: var(--dim); font-size: 12px; }
+.ds-breakdown td:last-child { color: var(--green); }
+.ds-product { display: block; color: var(--dim); font-size: 13px; }
+.ds-product select { width: 100%; margin-top: 6px; font-size: 14px; text-overflow: ellipsis; }
+.ds-hint { color: var(--text); margin: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.ds-array { background: var(--night); margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.ds-array[data-selected=true] { border-color: var(--gold); }
+.ds-array[data-selected=true] .ds-select { color: var(--goldBright); }
+.ds-array-head { display: flex; align-items: center; gap: 12px; }
+.ds-select { flex: 1; padding: 0; text-align: left; background: transparent; border: 0; border-radius: 4px; }
+.ds-count { text-align: right; }
+.ds-array-head strong { font-size: 16px; }
+.ds-array-head span, .ds-limit { display: block; color: var(--dim); font-size: 13px; }
+.designer .ds-remove { padding: 0; }
+.ds-orientation { display: flex; gap: 8px; margin-block: 14px 10px; }
+.ds-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px),1fr)); gap: 12px; }
+.ds-stepper { display: grid; grid-template-columns: 44px minmax(44px,1fr) 44px; border: 1px solid var(--line); border-radius: 10px; margin-top: 5px; }
+.ds-stepper button { background: transparent; color: var(--text); display: grid; place-items: center; border-radius: 9px; border: none; padding: 0; }
+.ds-stepper button:disabled { color: var(--dim); }
+.ds-stepper button:nth-child(2) { background: var(--cell); font-weight: 600; }
+.ds-stepper button:nth-child(2):enabled, .ds-warning { color: var(--goldBright); }
+.ds-warning { margin-bottom: 0; font-size: 13px; }
+@media (max-width: 540px), (min-width: 1160px) and (max-width: 1230px) {
+  .ds-chips { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 430px) {
+  .ds-array { padding: 12px; margin-inline: -6px; }
+  .ds-array-head { gap: 8px; }
+  .ds-array-head strong { font-size: 14px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-shortcuts a:hover { color: var(--goldBright); }
+  .ds-remove:enabled:hover { color: var(--copper); }
+  .ds-chips .btn:hover { border-color: var(--gold); }
+}
+@media (max-width: 900px) {
+  .ds-workspace { grid-template-columns: minmax(0, 1fr); }
+  .designer .sticky-results { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 520px) {
+  .designer { padding-inline: 14px; }
+  .designer .card:not(.ds-stage), .ds-placement { padding: 16px; }
+}

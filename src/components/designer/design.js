@@ -1,0 +1,61 @@
+import { COST_PER_WATT } from "../../data/constants.js";
+import {
+  DEFAULT_HOUSE, PANEL_H_M, PANEL_W_M, balconySurface, layoutArray, makeRackSurface,
+} from "../../lib/houseGeometry.js";
+import { sunPosition } from "../../lib/sunPath.js";
+
+// Store inputs only. The preview clock and selection belong to the editing session.
+export const DEFAULT_DESIGN = {
+  house: DEFAULT_HOUSE,
+  arrays: [],
+  panelProdId: "q_cells_q_home_next_l_g3_420_435_w",
+  rack: { enabled: false, x: 0, z: 10, azimuthDeg: 180, tiltDeg: 30, widthM: 6, heightM: 5.2 },
+  balconyTiltDeg: 90,
+  lat: 34.05, lon: -118.24, psh: 5, usageKwh: 0, rate: 0, costPerWatt: COST_PER_WATT,
+};
+
+export function placeableSurfaces(geometry, rack, balconyTiltDeg) {
+  const surfaces = [...geometry.surfaces];
+  if (rack.enabled) surfaces.push(makeRackSurface({ ...rack, id: "ground-rack" }));
+  const rail = balconySurface(geometry.cfg, { tiltDeg: balconyTiltDeg });
+  if (rail) surfaces.push(rail);
+  return surfaces;
+}
+
+export function newArray(surface) {
+  return {
+    id: `array-${surface.id}`, surfaceId: surface.id,
+    orientation: surface.kind === "balcony" ? "landscape" : "portrait",
+    rows: null, cols: null,
+  };
+}
+
+export function fitArray(surface, array) {
+  const options = {
+    orientation: array.orientation, panelWM: PANEL_W_M, panelHM: PANEL_H_M,
+    marginM: surface.kind === "balcony" ? 0.08 : 0.25,
+  };
+  // Ask the polygon-aware layout for capacity too: hip rows need not be equal.
+  const capacity = layoutArray(surface, options);
+  const layout = array.rows == null && array.cols == null ? capacity
+    : layoutArray(surface, { ...options, rows: array.rows, cols: array.cols });
+  return { array, surface, capacity, layout };
+}
+
+export function today() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+// Match monthlySunSamples: use local mean solar time at the site, not the
+// browser's time zone. Convert sunPath's names to the renderer's degree props.
+export function previewSun(lat, lon, date, time) {
+  const siteMidnight = Date.parse(`${date}T00:00:00Z`) - lon * 4 * 60000;
+  const at = minutes => {
+    const { altitude, azimuth } = sunPosition(lat, lon, new Date(siteMidnight + minutes * 60000));
+    return { altitudeDeg: altitude, azimuthDeg: azimuth };
+  };
+  const [hour, minute] = time.split(":").map(Number);
+  const sunArc = Array.from({ length: 97 }, (_, i) => at(i * 15)).filter(p => p.altitudeDeg > 0);
+  return { sunNow: at(hour * 60 + minute), sunArc };
+}
