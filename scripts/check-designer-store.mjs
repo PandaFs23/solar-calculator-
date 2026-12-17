@@ -22,7 +22,7 @@ function check(name, test) {
   }
 }
 
-const array = { id: "a", surfaceId: "roof-front", orientation: "landscape", rows: null, cols: 4 };
+const array = { id: "a", surfaceId: "roof-front", orientation: "landscape", rows: null, cols: 4, count: 14 };
 const rack = { enabled: true, x: -2, z: 10, azimuthDeg: 200, tiltDeg: 25, widthM: 5, heightM: 4.85 };
 const settings = { panelProdId: "heliene_hx430n_54_430_w_topcon", psh: 5.5, lat: 34, lon: -118,
   usageKwh: 8400, rate: 0.42, rack, balconyTiltDeg: 70, date: "2028-02-29", time: "09:05" };
@@ -66,7 +66,7 @@ check("normalization clamps geometry and layout, drops invalid surfaces and stri
   assert.equal(clean.house.widthM, HOUSE_LIMITS.widthM[0]);
   assert.equal(clean.house.pitchDeg, HOUSE_LIMITS.pitchDeg[1]);
   assert.deepEqual(clean.arrays, [{ ...array, rows: 1, cols: 80 },
-    { id: "b", surfaceId: "roof-back", orientation: "portrait", rows: 2, cols: null }]);
+    { id: "b", surfaceId: "roof-back", orientation: "portrait", rows: 2, cols: null, count: null }]);
   assert.ok(ds.isValidDesign(clean));
   assert.deepEqual(ds.normalizeDesign(clean), clean);
 });

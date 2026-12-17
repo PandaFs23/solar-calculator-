@@ -30,3 +30,9 @@ jobs:
         run: npm run check-balcony
       - name: Scenario store checks
         run: npm run check-scenarios
+      - name: 3D house geometry checks
+        run: npm run check-house
+      - name: Designer store checks
+        run: npm run check-designer-store
+      - name: Auto-design checks
+        run: npm run check-autodesign

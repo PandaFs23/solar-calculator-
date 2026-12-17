@@ -1,8 +1,9 @@
-import { memo } from "react";
-import { Grid2X2, Minus, Plus, Trash2 } from "lucide-react";
+import { memo, useState } from "react";
+import { Grid2X2, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import Toggle from "../Toggle.jsx";
 import { ALL_PANEL_PRODUCTS } from "../../data/products.js";
 import { PANEL_H_M, PANEL_W_M } from "../../lib/houseGeometry.js";
+import { autoDesign } from "../../lib/autoDesign.js";
 
 const PanelOptions = memo(function PanelOptions() {
   return ALL_PANEL_PRODUCTS.map(p => <option key={p.id} value={p.id}>
@@ -30,7 +31,7 @@ function ArrayRow({ placement, kw, selected, select, edit, remove }) {
   const { array, surface, layout, capacity } = placement;
   const { name, tiltDeg, azimuthDeg } = surface;
   const { count } = layout;
-  const capped = array.rows != null || array.cols != null;
+  const capped = array.rows != null || array.cols != null || array.count != null;
   return <article className="ds-array" id={`designer-${array.id}`} data-selected={selected} aria-label={`${name} array`}>
     <div className="ds-array-head">
       <button className="ds-select" aria-pressed={selected} aria-label={`Select ${name} array`} onClick={select}>
@@ -59,10 +60,42 @@ function ArrayRow({ placement, kw, selected, select, edit, remove }) {
   </article>;
 }
 
-export default function ArrayEditor({ placements, sceneArrays, selectedId, panel, pickArray, update }) {
+function AutoFill({ surfaces, panelWatts, lat, lon, update, pickArray }) {
+  const [target, setTarget] = useState(6);
+  const [note, setNote] = useState("");
+  function fill(event) {
+    event.preventDefault();
+    const kw = Number(target);
+    if (!(kw > 0)) { setNote("Enter a target above 0 kW."); return; }
+    const plan = autoDesign({ surfaces, targetKw: kw, panelWatts, lat, lon, marginM: 0.25 });
+    const arrays = plan.arrays.map(a => ({
+      id: `array-${a.surfaceId}`, surfaceId: a.surfaceId, orientation: a.orientation,
+      rows: a.rows, cols: a.cols, count: a.count,
+    }));
+    if (!arrays.length) { setNote(plan.notes.join(" · ") || "Nothing fits on the current surfaces."); return; }
+    update({ arrays });
+    pickArray(arrays[0].id);
+    setNote(plan.remainingKw > 0.001
+      ? `Capacity limited: placed ${plan.achievedKw.toFixed(2)} kW of ${kw} kW across ${arrays.length} surface${arrays.length === 1 ? "" : "s"}.`
+      : `Placed ${plan.panels} panels across ${arrays.length} surface${arrays.length === 1 ? "" : "s"}.`);
+  }
+  return <form className="ds-autofill" onSubmit={fill}>
+    <label htmlFor="ds-autofill-target">Auto-fill to a target system size</label>
+    <div className="ds-autofill-row">
+      <input id="ds-autofill-target" className="control mono" type="number" inputMode="decimal" min="0.1" max="500" step="0.1"
+        value={target} onChange={e => setTarget(e.target.value)} />
+      <span className="mono">kW</span>
+      <button className="btn" type="submit"><Sparkles size={15} aria-hidden="true" /> Fill best surfaces</button>
+    </div>
+    {note && <p className="ds-note" role="status">{note}</p>}
+  </form>;
+}
+
+export default function ArrayEditor({ placements, sceneArrays, selectedId, panel, pickArray, update, surfaces = [], lat, lon }) {
   const arrays = placements.map(p => p.array);
   function edit(target, change) {
-    update({ arrays: arrays.map(a => a === target ? { ...a, ...change } : a) });
+    // Any manual grid/orientation edit drops an auto-fill count cap.
+    update({ arrays: arrays.map(a => a === target ? { ...a, count: null, ...change } : a) });
     pickArray(target.id);
   }
   return <section className="card ds-editor" aria-label="Array settings">
@@ -74,6 +107,7 @@ export default function ArrayEditor({ placements, sceneArrays, selectedId, panel
       </select>
     </label>
     <p className="ds-note">{panel.watts} W per panel. All models use a typical {PANEL_W_M} × {PANEL_H_M} m footprint for placement.</p>
+    <AutoFill surfaces={surfaces} panelWatts={panel.watts} lat={lat} lon={lon} update={update} pickArray={pickArray} />
     {!arrays.length ? <p className="ds-hint">Pick a surface on the house or use a button above to fill it with panels.</p>
       : <div className="ds-note">Auto fills the available space. Use − to set a limit and tap the number to return to Auto.</div>}
     {placements.map((placement, i) => <ArrayRow key={placement.array.id} placement={placement} kw={sceneArrays[i].kw}

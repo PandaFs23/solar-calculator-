@@ -10,6 +10,8 @@ const MAX_TIMESTAMP = Date.parse("9999-12-31T23:59:59.999Z");
 const timestamp = value => Number.isInteger(value) && value >= 0 && value <= MAX_TIMESTAMP;
 const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 const count = value => Number.isFinite(value) ? clamp(Math.floor(value), 1, 80) : null;
+// Auto-fill panel cap: an exact module count for an array (null = full grid).
+const panelCap = value => Number.isFinite(value) ? clamp(Math.floor(value), 1, 400) : null;
 
 const number = (value, fallback, lo, hi) => Number.isFinite(value) ? clamp(value, lo, hi) : fallback;
 
@@ -52,7 +54,7 @@ function normalizeArrays(arrays) {
     result.push({
       id, surfaceId: item.surfaceId.trim(),
       orientation: item.orientation === "landscape" ? "landscape" : "portrait",
-      rows: count(item.rows), cols: count(item.cols),
+      rows: count(item.rows), cols: count(item.cols), count: panelCap(item.count),
     });
   }
   // Reserve every supplied ID before repairing missing IDs.
@@ -87,6 +89,8 @@ export function normalizeDesign(obj) {
 // Compare only the fields in the schema, independent of input key order.
 function matches(value, normalized) {
   if (value === normalized) return true;
+  // Older saved documents predate the optional `count` cap field.
+  if (value === undefined && normalized === null) return true;
   if (Array.isArray(normalized)) return Array.isArray(value) && value.length === normalized.length
     && normalized.every((item, i) => matches(value[i], item));
   return record(normalized) && record(value)
