@@ -36,3 +36,5 @@ jobs:
         run: npm run check-designer-store
       - name: Auto-design checks
         run: npm run check-autodesign
+      - name: Solar access (shading) checks
+        run: npm run check-solar-access

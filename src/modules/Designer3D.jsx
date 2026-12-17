@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
-import { Box, BookmarkPlus, Check, House, Plus, RotateCcw, Undo2, X } from "lucide-react";
+import { Box, Check, House, Plus, RotateCcw, Undo2 } from "lucide-react";
 import ArrayEditor from "../components/designer/ArrayEditor.jsx";
 import DesignControls from "../components/designer/DesignControls.jsx";
+import DesignerLibrary from "../components/designer/DesignerLibrary.jsx";
 import { C } from "../data/constants.js";
 import { ALL_PANEL_PRODUCTS } from "../data/products.js";
 import { DESIGNER_PRESETS } from "../data/designerPresets.js";
 import useLocalStorage from "../hooks/useLocalStorage.js";
 import { buildHouse, estimateDesign } from "../lib/houseGeometry.js";
-import { createDesign, loadDesigns, saveDesigns, upsertDesign } from "../lib/designerStore.js";
-import { DEFAULT_DESIGN, fitArray, newArray, placeableSurfaces, previewSun, today } from "../components/designer/design.js";
+import { arrayShadeLoss } from "../lib/solarAccess.js";
+import { DEFAULT_DESIGN, fitArray, newArray, normalizeDesignState, placeableSurfaces, previewSun, stateFromDesignDoc, today } from "../components/designer/design.js";
 import HouseScene from "../components/designer/HouseScene.jsx";
 import DesignResults from "../components/designer/DesignResults.jsx";
 import "../components/designer/designer.css";
@@ -30,11 +31,9 @@ export default function Designer3D({ onApplyDesign }) {
   const [selected, setSelected] = useState(null);
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("12:00");
-  const [designList, setDesignList] = useState(() => loadDesigns());
-  const [saveOpen, setSaveOpen] = useState(false);
-  const [saveName, setSaveName] = useState("");
   const [shelfNote, setShelfNote] = useState("");
-  const design = { ...DEFAULT_DESIGN, ...saved };
+  // Never let a foreign/corrupt draft ({ arrays: null }, old shapes) crash the render.
+  const design = useMemo(() => normalizeDesignState(saved), [saved]);
   const { house, rack, arrays, panelProdId, balconyTiltDeg, lat, lon, psh, usageKwh, rate, costPerWatt } = design;
   const panel = ALL_PANEL_PRODUCTS.find(p => p.id === panelProdId) ?? defaultPanel;
   const geometry = useMemo(() => buildHouse(house), [house]);
@@ -45,10 +44,19 @@ export default function Designer3D({ onApplyDesign }) {
     return surface ? [fitArray(surface, array)] : [];
   }), [arrays, surfaces]);
   const selectedId = placements.some(p => p.array.id === selected) ? selected : null;
+  // Hourly sun-path ray cast against the modeled house (roof, walls, gables).
+  const shade = useMemo(() => {
+    if (!placements.length) return null;
+    return arrayShadeLoss({
+      geometry,
+      placements: placements.map(({ surface, layout }) => ({ surfaceId: surface.id, panels: layout.panels })),
+      lat, lon,
+    }).bySurface;
+  }, [geometry, placements, lat, lon]);
   const est = useMemo(() => estimateDesign({
     surfaces, arrays: placements.map(({ layout }) => layout), panelWatts: panel.watts,
-    lat, lon, psh, usageKwh, rate, costPerWatt, taxCredit: 0,
-  }), [surfaces, placements, panel, lat, lon, psh, usageKwh, rate, costPerWatt]);
+    lat, lon, psh, usageKwh, rate, costPerWatt, taxCredit: 0, shade,
+  }), [surfaces, placements, panel, lat, lon, psh, usageKwh, rate, costPerWatt, shade]);
   const sceneArrays = useMemo(() => placements.map(({ array, layout, surface }) => ({
     id: array.id, surfaceId: surface.id, kind: surface.kind, count: layout.count, panels: layout.panels,
     kw: est.arrays.find(a => a.surfaceId === surface.id)?.kw ?? 0,
@@ -90,39 +98,14 @@ export default function Designer3D({ onApplyDesign }) {
     if (id) document.getElementById(`designer-${id}`)?.scrollIntoView({ block: "nearest" });
   }
 
-  // ---- preset houses + saved designs --------------------------------------
-
-  function saveDesignNow(event) {
-    event.preventDefault();
-    const name = saveName.trim() || "Untitled design";
-    const doc = createDesign({
-      name, house: geometry.cfg, arrays,
-      settings: { panelProdId, psh, lat, lon, usageKwh, rate, rack, balconyTiltDeg, date, time },
-    });
-    const next = upsertDesign(designList, doc);
-    const ok = saveDesigns(next);
-    setDesignList(next);
-    setSaveOpen(false);
-    setSaveName("");
-    setShelfNote(ok ? `Saved “${name}”.` : "Could not save — browser storage is unavailable in this tab.");
-  }
-
-  function loadSaved(id) {
-    const doc = designList.find(d => d.id === id);
-    if (!doc) return;
-    const next = {
-      ...DEFAULT_DESIGN, house: doc.house, arrays: doc.arrays,
-      panelProdId: doc.settings.panelProdId ?? DEFAULT_DESIGN.panelProdId,
-      rack: doc.settings.rack ?? DEFAULT_DESIGN.rack,
-      balconyTiltDeg: doc.settings.balconyTiltDeg ?? DEFAULT_DESIGN.balconyTiltDeg,
-      lat: doc.settings.lat ?? DEFAULT_DESIGN.lat, lon: doc.settings.lon ?? DEFAULT_DESIGN.lon,
-      psh: doc.settings.psh ?? DEFAULT_DESIGN.psh, usageKwh: doc.settings.usageKwh ?? DEFAULT_DESIGN.usageKwh,
-      rate: doc.settings.rate ?? DEFAULT_DESIGN.rate, costPerWatt: doc.settings.costPerWatt ?? DEFAULT_DESIGN.costPerWatt,
-    };
+  // Saved design / imported JSON → designer state (from DesignerLibrary).
+  function loadDesignDoc(doc) {
+    const next = stateFromDesignDoc(doc);
+    if (!next) return;
     setUndo({ design, date, time, selectedId });
     setSaved(next);
-    if (doc.settings.date) setDate(doc.settings.date);
-    if (doc.settings.time) setTime(doc.settings.time);
+    if (doc.settings?.date) setDate(doc.settings.date);
+    if (doc.settings?.time) setTime(doc.settings.time);
     setSelected(null);
     setShelfNote(`Loaded “${doc.name}”.`);
   }
@@ -149,7 +132,7 @@ export default function Designer3D({ onApplyDesign }) {
       <h1 className="text-gradient">Model the house. Place the arrays.</h1>
       <p>Design a rooftop, wall, ground-mount or balcony array on a house you model yourself.</p>
     </header>
-    <div className="ds-shelf glass reveal" role="group" aria-label="Preset houses and saved designs">
+    <div className="ds-shelf glass reveal" role="group" aria-label="Preset houses">
       <div className="ds-presets">
         <span className="mono ds-shelf-label">START FROM</span>
         {DESIGNER_PRESETS.map(p => (
@@ -163,32 +146,9 @@ export default function Designer3D({ onApplyDesign }) {
             }}>{p.name}</button>
         ))}
       </div>
-      <div className="ds-shelf-actions">
-        {designList.length > 0 && (
-          <select className="control" aria-label="Load saved design" value=""
-            onChange={e => loadSaved(e.target.value)}>
-            <option value="">Load saved design…</option>
-            {designList.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        )}
-        {!saveOpen ? (
-          <button className="btn" onClick={() => { setSaveOpen(true); setSaveName(`Design ${designList.length + 1}`); }}>
-            <BookmarkPlus size={15} aria-hidden="true" /> Save design
-          </button>
-        ) : (
-          <form className="ds-saveform" onSubmit={saveDesignNow}>
-            <input className="control" autoFocus maxLength={60} value={saveName} aria-label="Design name"
-              onChange={e => setSaveName(e.target.value)}
-              onKeyDown={e => { if (e.key === "Escape") setSaveOpen(false); }} />
-            <button className="btn" type="submit" disabled={!saveName.trim()}><Check size={15} aria-hidden="true" /> Save</button>
-            <button className="btn btn-ghost" type="button" aria-label="Cancel save" onClick={() => setSaveOpen(false)}>
-              <X size={15} aria-hidden="true" />
-            </button>
-          </form>
-        )}
-      </div>
     </div>
     {shelfNote && <p className="ds-note ds-shelf-note" role="status">{shelfNote}</p>}
+    <DesignerLibrary design={{ ...design, date, time }} onLoad={loadDesignDoc} />
     <nav className="glass ds-shortcuts" aria-label="Design shortcuts">
       <a href="#designer-preview"><Box size={15} aria-hidden="true" />Preview</a>
       <a href="#designer-house"><House size={15} aria-hidden="true" />House</a>
@@ -217,7 +177,7 @@ export default function Designer3D({ onApplyDesign }) {
         </section>
         <ArrayEditor placements={placements} sceneArrays={sceneArrays} panel={panel}
           selectedId={selectedId} pickArray={setSelected} update={update}
-          surfaces={surfaces} lat={lat} lon={lon} />
+          surfaces={surfaces} lat={lat} lon={lon} psh={psh} usageKwh={usageKwh} />
       </div>
       <DesignControls design={{ ...design, house: geometry.cfg }} update={update} date={date} time={time}
         setDate={setDate} setTime={setTime} />

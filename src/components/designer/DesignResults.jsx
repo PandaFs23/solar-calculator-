@@ -18,7 +18,7 @@ function Breakdown({ arrays }) {
       {arrays.map(a => <tr key={a.surfaceId}>
         <th scope="row">{a.name}<small>{a.tiltDeg}° · {a.azimuthDeg}°</small></th>
         <td>{a.count}<small>{a.kw}</small></td>
-        <td>{a.factor}×</td>
+        <td>{a.factor}×{a.shadeLoss > 0.005 && <small>−{Math.round(a.shadeLoss * 100)}% shade</small>}</td>
         <td>{fmt(a.annualKwh)}</td>
       </tr>)}
     </tbody>
@@ -40,6 +40,8 @@ export default function DesignResults({ est, panel, date, time, sun, rate, costP
     <dl>
       <div><dt>Annual production</dt><dd>{fmt(annualKwh)} kWh</dd></div>
       {est.offsetPct != null && <div><dt>Usage offset</dt><dd>{fmt(est.offsetPct)}%</dd></div>}
+      {est.shadeAvg > 0.005 && <div><dt>Self-shading loss</dt><dd>−{fmt(est.shadeAvg * 100)}%</dd>
+        <small>Hourly sun-path ray cast against the modeled house.</small></div>}
       {rate > 0 && <div><dt>Annual energy value</dt><dd>${fmt(est.annualSavings)}</dd>
         <small>Assumes every kWh offsets the retail rate.</small></div>}
       <div><dt>Estimated cost</dt><dd>${fmt(est.grossCost)}</dd>
@@ -60,6 +62,6 @@ export default function DesignResults({ est, panel, date, time, sun, rate, costP
       </div>
     </div>
     <p className="ds-note">Year one only. A 25-year projection also needs panel degradation and future electricity rates.</p>
-    <p className="ds-note">Preliminary estimate: sun-path orientation factor, no hourly shade simulation. Use the Residential calculator for the full financial model.</p>
+    <p className="ds-note">Preliminary estimate: sun-path orientation factor and hourly self-shading from the modeled house (no trees or neighboring buildings). Use the Residential calculator for the full financial model.</p>
   </section>;
 }

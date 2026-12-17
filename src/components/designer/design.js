@@ -83,3 +83,37 @@ export function stateFromDesignDoc(doc, base = DEFAULT_DESIGN) {
   if (typeof s.costPerWatt === "number") next.costPerWatt = s.costPerWatt;
   return next;
 }
+
+// Sanitize whatever came out of localStorage before it reaches the module.
+// A hand-edited or older draft (e.g. { arrays: null }) must never crash the
+// designer — every field falls back to DEFAULT_DESIGN.
+const finiteOr = (v, fallback) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
+
+export function normalizeDesignState(seed) {
+  const base = DEFAULT_DESIGN;
+  const d = seed && typeof seed === "object" && !Array.isArray(seed) ? seed : {};
+  const rackSeed = d.rack && typeof d.rack === "object" && !Array.isArray(d.rack) ? d.rack : {};
+  const house = d.house && typeof d.house === "object" && !Array.isArray(d.house) ? d.house : base.house;
+  const arrays = Array.isArray(d.arrays)
+    ? d.arrays
+        .filter(a => a && typeof a === "object" && typeof a.surfaceId === "string" && a.surfaceId)
+        .map(a => ({
+          id: typeof a.id === "string" && a.id ? a.id : `array-${a.surfaceId}`,
+          surfaceId: a.surfaceId,
+          orientation: a.orientation === "landscape" ? "landscape" : "portrait",
+          rows: finiteOr(a.rows, null),
+          cols: finiteOr(a.cols, null),
+          count: finiteOr(a.count, null),
+        }))
+    : [];
+  return {
+    house,
+    arrays,
+    panelProdId: typeof d.panelProdId === "string" && d.panelProdId ? d.panelProdId : base.panelProdId,
+    rack: { ...base.rack, ...rackSeed, enabled: rackSeed.enabled === true },
+    balconyTiltDeg: finiteOr(d.balconyTiltDeg, base.balconyTiltDeg),
+    lat: finiteOr(d.lat, base.lat), lon: finiteOr(d.lon, base.lon),
+    psh: finiteOr(d.psh, base.psh), usageKwh: finiteOr(d.usageKwh, base.usageKwh),
+    rate: finiteOr(d.rate, base.rate), costPerWatt: finiteOr(d.costPerWatt, base.costPerWatt),
+  };
+}
