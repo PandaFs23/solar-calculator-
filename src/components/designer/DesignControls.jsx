@@ -1,9 +1,11 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { CircleDollarSign, Fence, House, PanelsTopLeft, Sun } from "lucide-react";
 import NumInput from "../NumInput.jsx";
 import Section from "../Section.jsx";
 import Slider from "../Slider.jsx";
 import Toggle from "../Toggle.jsx";
-import { C } from "../../data/constants.js";
+import { C, MONTHS } from "../../data/constants.js";
+import { fetchSiteIrradiance, findSiteCoordinates, formatSiteSummary } from "../../lib/designerSite.js";
 import { HOUSE_LIMITS, ROOF_TYPES } from "../../lib/houseGeometry.js";
 
 const roofProfiles = {
@@ -77,6 +79,108 @@ function HouseControls({ house, rack, balconyTiltDeg, update }) {
   </section>;
 }
 
+function SiteControls({ lat, lon, psh, update }) {
+  const [address, setAddress] = useState("");
+  const [lookup, setLookup] = useState(null);
+  const [sun, setSun] = useState(null);
+  const [pending, setPending] = useState(null);
+  const sameSite = site => site?.lat === lat && site.lon === lon;
+
+  // The parent's update closes over the entire design. Apply async results to the
+  // latest edit, and never overwrite coordinates changed while we were waiting.
+  const latest = useRef(null);
+  useLayoutEffect(() => {
+    latest.current = { lat, lon, psh, update };
+    return () => { latest.current = null; };
+  }, [lat, lon, psh, update]);
+
+  async function locate() {
+    if (!address.trim()) {
+      setLookup({ lat, lon, error: "Enter an address, city or ZIP code." });
+      return;
+    }
+    setPending("address");
+    try {
+      const site = await findSiteCoordinates(address);
+      if (!sameSite(latest.current)) return;
+      if (!site) {
+        setLookup({ lat, lon, error: "No match found. Try a US city and state or ZIP code." });
+        return;
+      }
+      const coords = { lat: Number(site.lat.toFixed(4)), lon: Number(site.lon.toFixed(4)) };
+      latest.current.update(coords);
+      setLookup({ ...coords, label: site.label });
+    } catch (error) {
+      setLookup({ lat, lon, error: error.message });
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function fetchSun() {
+    setPending("sun");
+    try {
+      const data = await fetchSiteIrradiance(lat, lon);
+      setSun({ ...data, lat, lon });
+      if (sameSite(latest.current) && latest.current.psh === psh) {
+        latest.current.update({ psh: data.annualPsh });
+      }
+    } catch {
+      setSun({ lat, lon, error: "NASA data unavailable. PSH unchanged. Try again or set it manually below." });
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const profile = sameSite(sun) && sun.monthly ? sun : null;
+  let sunNote = sun?.error;
+  if (pending === "sun") sunNote = <span className="ds-sr">Fetching NASA sun data…</span>;
+  else if (sun && !sameSite(sun)) sunNote = "Location changed — fetch again";
+  else if (profile) {
+    const status = psh === profile.annualPsh ? "PSH updated" : "using manual PSH";
+    sunNote = `NASA POWER climatology · annual average ${profile.annualPsh.toFixed(1)} h/day — ${status}`;
+  }
+
+  return <>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "end", gap: 8 }}>
+      <label style={{ flex: "1 1 190px" }}>Site address
+        <input className="control" placeholder="Address, city or ZIP" aria-label="Site address"
+          name="siteAddress" autoComplete="off" enterKeyHint="search" style={{ fontSize: 16 }}
+          value={address} disabled={!!pending} onChange={e => { setAddress(e.target.value); setLookup(null); }}
+          onKeyDown={e => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            e.stopPropagation();
+            locate();
+          }} />
+      </label>
+      <button className="btn" type="button" disabled={!!pending} onClick={locate} style={{ flex: "1 0 auto" }}>
+        {pending === "address" ? "Searching…" : "Find coordinates"}
+      </button>
+    </div>
+    <div className="ds-note" role="status" aria-live="polite" style={{ marginBottom: 12 }}>
+      {pending === "address" ? <span className="ds-sr">Searching…</span> : sameSite(lookup) &&
+        (lookup.error || `Coordinates from: ${lookup.label}`)}
+    </div>
+    <div className="ds-pair">
+      <NumberField label="Latitude" value={lat} limits={[-90, 90]} decimals={4} onChange={n => update({ lat: n })} />
+      <NumberField label="Longitude" value={lon} limits={[-180, 180]} decimals={4} onChange={n => update({ lon: n })} />
+    </div>
+    <button type="button" className="btn" style={{ width: "100%", marginTop: 8 }}
+      disabled={!!pending} onClick={fetchSun}>
+      {pending === "sun" ? "Fetching…" : "Fetch NASA sun data"}
+    </button>
+    <div className="ds-note" role="status" aria-live="polite">{sunNote}</div>
+    {profile && <dl className="mono ds-note" aria-label={`Monthly peak sun hours per day. ${formatSiteSummary(profile)}`}
+      style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", rowGap: 6, textAlign: "center" }}>
+      {MONTHS.map((month, i) => <div key={month}>
+        <dt>{month}</dt>
+        <dd style={{ margin: 0, color: C.goldBright }}>{profile.monthly[i].toFixed(1)}</dd>
+      </div>)}
+    </dl>}
+  </>;
+}
+
 // The shared Slider supplies a generic aria-label and doesn't forward props.
 function labelPsh(node) {
   node?.querySelector("input")?.setAttribute("aria-label", "Peak sun hours per day");
@@ -88,10 +192,7 @@ export default function DesignControls({ design, update, date, time, setDate, se
     <HouseControls house={house} rack={rack} balconyTiltDeg={balconyTiltDeg} update={update} />
     <section className="card" aria-label="Sun and site settings">
       <h2 className="mono ds-label"><Sun size={17} aria-hidden="true" /> Sun &amp; site</h2>
-      <div className="ds-pair">
-        <NumberField label="Latitude" value={lat} limits={[-90, 90]} decimals={4} onChange={n => update({ lat: n })} />
-        <NumberField label="Longitude" value={lon} limits={[-180, 180]} decimals={4} onChange={n => update({ lon: n })} />
-      </div>
+      <SiteControls lat={lat} lon={lon} psh={psh} update={update} />
       <div className="ds-clock">
         <label>Preview date<input className="control" type="date" max="9999-12-31" name="previewDate" value={date}
           onChange={e => e.target.value && e.target.validity.valid && setDate(e.target.value)} /></label>
@@ -103,7 +204,7 @@ export default function DesignControls({ design, update, date, time, setDate, se
         Peak sun hours (PSH) <strong className="mono">{psh.toFixed(1)} h/day</strong>
         <Slider value={psh} min={0.5} max={9} step={0.1} onChange={n => update({ psh: n })} />
       </label>
-      <div className="ds-note">Editable regional default: 5.0 h/day. Set this to your local annual average.</div>
+      <div className="ds-note">Regional default: 5.0 h/day. Set your annual average manually or fetch NASA data above.</div>
     </section>
     <section className="card" aria-label="Usage and cost settings">
       <h2 className="mono ds-label"><CircleDollarSign size={17} aria-hidden="true" /> Your usage</h2>
