@@ -56,15 +56,24 @@ export function autoDesign({
   const candidates = rankedLayouts(surfaces, {
     lat, lon, panelWatts, orientation, balconyCapKw, gapM, marginM, maxPerSurface,
   });
+  const layoutOptions = { orientation, gapM, marginM };
   for (const { surface, layout, capacity, balconyCapped } of candidates) {
     const needed = targetPanels - panels;
     if (balconyCapped && needed > capacity) balconyLimited = true;
     const count = Math.min(capacity, needed);
     if (!count) continue;
-    // The UI lays out full-width rows with the same gaps and margins, then takes
-    // panels.slice(0, count). The last panel's row + 1 is ceil(count / cols) on
-    // rectangles, but also accounts for short or empty rows on clipped hip roofs.
-    const rows = count === layout.count ? null : layout.panels[count - 1].row + 1;
+    // The UI lays out with the same gaps/margins and trims panels.slice(0, count).
+    // A rows cap is only emitted when it reproduces the full-layout prefix: on
+    // bottom-aligned hip faces a row cap keeps the widest (bottom) rows, not the
+    // prefix, so those arrays stay uncapped and are trimmed by count alone.
+    let rows = null;
+    if (count < layout.count) {
+      const guess = Math.ceil(count / Math.max(1, layout.cols));
+      const capped = layoutArray(surface, { ...layoutOptions, rows: guess, cols: null });
+      const prefix = layout.panels.slice(0, count).map((p) => p.id).join("|");
+      const got = capped.panels.slice(0, count).map((p) => p.id).join("|");
+      if (capped.panels.length >= count && got === prefix) rows = guess;
+    }
     arrays.push({ surfaceId: surface.id, orientation, count, rows, cols: null });
     panels += count;
     if (panels >= targetPanels) break;

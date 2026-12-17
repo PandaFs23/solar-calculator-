@@ -26,7 +26,7 @@ export function newArray(surface) {
   return {
     id: `array-${surface.id}`, surfaceId: surface.id,
     orientation: surface.kind === "balcony" ? "landscape" : "portrait",
-    rows: null, cols: null,
+    rows: null, cols: null, count: null,
   };
 }
 
@@ -37,8 +37,13 @@ export function fitArray(surface, array) {
   };
   // Ask the polygon-aware layout for capacity too: hip rows need not be equal.
   const capacity = layoutArray(surface, options);
-  const layout = array.rows == null && array.cols == null ? capacity
+  let layout = array.rows == null && array.cols == null ? capacity
     : layoutArray(surface, { ...options, rows: array.rows, cols: array.cols });
+  // Auto-fill can cap an array at an exact panel count with rows/cols still Auto.
+  if (array.count != null && Number.isFinite(Number(array.count))) {
+    const n = Math.max(0, Math.min(Math.floor(Number(array.count)), layout.panels.length));
+    if (n < layout.panels.length) layout = { ...layout, panels: layout.panels.slice(0, n), count: n };
+  }
   return { array, surface, capacity, layout };
 }
 

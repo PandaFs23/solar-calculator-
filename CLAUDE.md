@@ -25,16 +25,22 @@ A solar + storage sales calculator with two modes: **Residential** (the original
 
 ```
 src/
-  App.jsx                        # thin shell: masthead, Residential|Commercial|Balcony switch
+  App.jsx                        # thin shell: masthead, Residential|Commercial|Balcony|3D Designer
                                  #   (all modules stay mounted; inactive hidden with display:none
-                                 #    so state survives switches and only the active print report prints)
+                                 #    so state survives switches and only the active print report prints;
+                                 #    Designer3D is lazy() + visited-once so the three.js chunk loads on demand)
   modules/
     ResidentialCalculator.jsx    # the original calculator
     CommercialCalculator.jsx     # commercial module (see model below)
     BalconyCalculator.jsx        # balcony / plug-in kit mode (SB 868; see model below)
+    Designer3D.jsx               # 3D house designer shell (uses components/designer/*)
   components/                    # shared UI: AerialView, Toggle, Field, MiniInput, NumInput,
                                  #   Slider, Stat, Section, ModeSuggestionBanner, RegulationsPanel,
                                  #   ScenarioBar, ScenarioCompare, AnimatedNumber
+  components/designer/           # 3D designer: HouseScene.jsx (three.js renderer), scene/* (stage,
+                                 #   model, finishes, resources, viewer), design.js (fitArray, surface
+                                 #   list, sun preview), ArrayEditor, DesignControls, DesignResults,
+                                 #   designer.css
   data/
     constants.js                 # colors (C tokens), seasonal factors, calc constants
     utilities.js                 # 100+ utilities, rate schedules, getSchedules(u, commercial=false)
@@ -43,6 +49,7 @@ src/
     appliances.js, configs.js    # household loads, system-config presets
     regulations.js                # solar rules & incentives directory (see below)
     balconyKits.js, balconyStates.js  # generic plug-in kit presets; per-state legality + citations
+    designerPresets.js           # 5 starter houses (DEFAULT_HOUSE-shaped) for the 3D designer
   hooks/
     useNumberDraft.js            # THE numeric-input fix: hold the raw string while focused,
                                  #   parse/clamp on blur. NumInput, MiniInput and the monthly
@@ -62,6 +69,11 @@ src/
     commercialMath.js            # computeCommercial() — pure, the entire commercial model
     balconyMath.js               # computeBalcony() — pure, the plug-in kit model (1,200 W AC cap)
     scenarios.js                 # snapshot schema, localStorage store, share-link encode/decode
+    houseGeometry.js             # 3D designer geometry: buildHouse (gable|hip|shed|flat + walls +
+                                 #   balcony), layoutArray (polygon-aware), makeRackSurface,
+                                 #   balconySurface, orientationFactor, estimateDesign (see below)
+    autoDesign.js                # autoDesign() one-click fill to a target kW; capacitySummary()
+    designerStore.js             # saved design documents (sc.designs.v1), share links, JSON I/O
   index.css                      # global design system: C tokens as CSS variables, .card/.glass/
                                  #   .lift/.reveal/.text-gradient/.chip/.btn utilities, print rules
 scripts/
@@ -71,11 +83,28 @@ scripts/
   check-feasibility.mjs          # NEC ampacity / AC-current consistency checks
   check-balcony.mjs              # balcony model reference scenario + invariants
   check-scenarios.mjs            # scenario schema, share links, cap/store behaviour
-  npm run check                  # runs all four model check scripts
+  check-house.mjs                # 35 geometry/layout/estimate assertions + stress sweep
+  check-designer-store.mjs       # design documents, share links, presets, storage failures
+  check-autodesign.mjs           # auto-fill ranking, caps, rows/count contract
+  npm run check                  # runs all seven model check scripts
 server.js                        # optional local API (port 3001); solar-calculator.js = CLI engine
 ```
 
 The pure functions in `lib/*Math.js` are the calculation ground truth — UI files should not contain sizing/economics math.
+
+## 3D Designer (three.js)
+
+Fourth mode: model a house and place arrays on roof / wall / ground mount / balcony.
+
+- **World frame**: +X east, +Y up, +Z south; metres; azimuth = compass ° clockwise from north; tilt 0 = flat up, 90 = vertical. House is centred on the origin; `frontAzimuthDeg` rotates the model.
+- **`houseGeometry.js`** (pure): `DEFAULT_HOUSE`, `HOUSE_LIMITS`, `normalizeHouse`, `buildHouse` → `{cfg, walls, roofFaces, surfaces, gables, ridge, balcony, bounds}`; every surface has `{id, kind, name, origin, u, v, normal, widthM, heightM, polygon, azimuthDeg, tiltDeg, areaM2}` (u across, v down). `layoutArray(surface, {orientation, rows, cols, gapM, marginM})` is polygon-aware (hip trapezoids/triangles pack from the wide eave — bottom-aligned, rows numbered top→bottom) and returns panels with world `center/u/v/normal`. `makeRackSurface` (ground mounts), `balconySurface` (rail plane), `orientationFactor` (Σcosθ/Σsinθ from `sunPath.monthlySunSamples`, relative to horizontal), `estimateDesign` (kW / kWh / offset / cost; same derate-once convention, default `DESIGNER_DERATE` 0.8).
+- **`HouseScene.jsx` + `scene/*`**: the three.js renderer (r187; PCFShadowMap — PCFSoftShadowMap was removed). Props: `house, surfaces, arrays, sun {altitudeDeg, azimuthDeg}, sunArc, selectedArrayId, onPickSurface(id|null), onPickArray(id|null)`. Depth-aware raycast; drag suppresses click; WebGL failure falls back to a message; disposes on unmount.
+- **`designerStore.js`**: design documents `{v:1, id, name, createdAt, updatedAt, house, arrays:[{id, surfaceId, orientation, rows, cols, count}], settings}` in `localStorage` key `sc.designs.v1` (cap 20); `encodeDesign`/`decodeDesign` share links, `designToJSON`/`parseDesignJSON`. `count` = auto-fill panel cap (null = full grid); `fitArray` applies it as `panels.slice(0, count)` — `count` is authoritative over rows/cols.
+- **`autoDesign.js`**: `autoDesign({surfaces, targetKw, panelWatts, lat, lon})` ranks by orientationFactor (then roof > ground > wall > balcony, then id), fills best-first, stops at ceil(target panels), enforces the 1.2 kW balcony cap, and only returns `rows` when a row cap reproduces the full-layout prefix (hip prefixes are trimmed by `count` instead).
+- **UI state** (`sc.designer.v1` via `useLocalStorage`): `{house, arrays, panelProdId, rack{enabled,x,z,azimuthDeg,tiltDeg,widthM,heightM}, balconyTiltDeg, lat, lon, psh, usageKwh, rate, costPerWatt}`. Surfaces = `placeableSurfaces(geometry, rack, balconyTiltDeg)` (roof+wall + `ground-rack` + `balcony-rail`). Clicking a surface chip or the 3D surface adds/selects its array; changing house/rack prunes arrays on vanished surfaces.
+- **Handoff**: `onApplyDesign({kw, panels, annualKwh})` → `App.jsx` sets `handoff` and switches to Residential, where an effect sets `sizingBasis='power'`, `targetKw` (clamped 0.5–200), `panels=null` and shows a transient note.
+- **Lint gotcha**: React Compiler's `react-hooks/preserve-manual-memoization` fails (13 errors) if an INLINE `{ ...design }` spread is passed straight to `setSaved(...)` from an event handler; build the next object in a local (`const next = ...; setSaved(next)`) or use a module-level pure helper.
+- **Bundle**: `three` + scene live in a lazy `Designer3D-*.js` chunk (~610 kB) loaded when the tab is first opened; initial load untouched.
 
 ## Balcony / plug-in mode (SB 868, California)
 
