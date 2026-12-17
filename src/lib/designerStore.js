@@ -30,6 +30,7 @@ function normalizeSettings(s, createdAt) {
     lon: number(s.lon, -118.24, -180, 180),
     usageKwh: number(s.usageKwh, 0, 0, 1e9),
     rate: number(s.rate, 0, 0, 100),
+    ...(Number.isFinite(s.costPerWatt) && { costPerWatt: Math.round(clamp(s.costPerWatt, 0, 50) * 100) / 100 }),
     rack: record(rack) ? {
       enabled: rack.enabled === true,
       x: number(rack.x, 0, -100, 100), z: number(rack.z, 9, -100, 100),

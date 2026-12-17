@@ -1,0 +1,42 @@
+.ds-library {
+  margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.ds-library-head, .ds-library-list li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+}
+.ds-library .ds-shelf-label { display: flex; align-items: center; gap: 10px; }
+.ds-library .chip { color: var(--goldBright); letter-spacing: 0; }
+.ds-library .btn { min-height: 44px; gap: 6px; border-radius: 99px; padding: 7px 12px; font-size: 13px; }
+.ds-library .btn:disabled { color: var(--dim); }
+.ds-library .ds-saveform { margin-top: 10px; flex-wrap: wrap; }
+.ds-library .ds-saveform input.control { min-height: 44px; flex: 1 1 120px; max-width: 340px; }
+.ds-library textarea.control { width: 100%; min-height: 44px; resize: vertical; font: 14px/1.5 'IBM Plex Mono', monospace; }
+.ds-library textarea::placeholder { color: var(--dim); }
+.ds-library > p { margin: 6px 0 0; }
+.ds-library [role=status] { color: var(--goldBright); }
+.ds-library [role=status]:empty { margin: 0; }
+.ds-library-list { list-style: none; max-height: 60vh; overflow-y: auto; margin: 10px -4px -6px; padding: 0 4px; }
+.ds-library-list li { padding-block: 10px; border-top: 1px solid var(--line); }
+.ds-library-info { flex: 1 1 190px; min-width: 0; }
+.ds-library-info strong { font-size: 15px; }
+.ds-library-info time { display: inline-block; margin-left: 12px; }
+.ds-library-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ds-library-actions .btn:first-child { color: var(--goldBright); background: var(--goldSoft); }
+.ds-library-copy { min-width: 110px; }
+.ds-library-copy[data-copied=true] { color: var(--green); background: var(--greenSoft); }
+@media (hover: hover) and (pointer: fine) {
+  .ds-library .btn:enabled:hover { border-color: var(--gold); }
+  .ds-library-actions .btn-ghost:enabled:hover { color: var(--copper); border-color: var(--copper); }
+}
+@media (pointer: coarse) {
+  .ds-library textarea.control { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .ds-library-head .ds-shelf-actions, .ds-library-actions { width: 100%; }
+  .ds-library-head .btn, .ds-library-actions .btn { flex: 1; padding-inline: 8px; }
+  .ds-library .ds-saveform input.control { max-width: none; }
+}
+@media (max-width: 460px) {
+  .ds-library-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

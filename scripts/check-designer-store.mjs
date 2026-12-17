@@ -45,6 +45,21 @@ check("versioned, detached design with normalized house and complete settings", 
   assert.deepEqual(ds.normalizeDesign(copy), design);
 });
 
+check("optional cost per watt is bounded, rounded and shareable without changing older designs", () => {
+  assert.ok(!("costPerWatt" in design.settings));
+  assert.ok(ds.isValidDesign(design));
+  assert.deepEqual(ds.decodeDesign(ds.encodeDesign(design)), design);
+  for (const [costPerWatt, expected] of [[2.756, 2.76], [0, 0], [-1, 0], [51, 50]]) {
+    const priced = ds.createDesign({ name, settings: { ...settings, costPerWatt } });
+    assert.equal(priced.settings.costPerWatt, expected);
+    assert.ok(ds.isValidDesign(priced));
+    assert.deepEqual(ds.decodeDesign(ds.encodeDesign(priced)), priced);
+  }
+  for (const costPerWatt of [null, "3", NaN, Infinity]) {
+    assert.deepEqual(ds.createDesign({ name, settings: { ...settings, costPerWatt } }).settings, settings);
+  }
+});
+
 check("bad envelopes are rejected, not turned into blank houses", () => {
   for (const bad of [null, {}, [], "design", ...[{ v: 2 }, { id: " " }, { createdAt: -1 },
     { createdAt: undefined }, { createdAt: NaN }, { name: " " }, { house: null }, { house: [] },
