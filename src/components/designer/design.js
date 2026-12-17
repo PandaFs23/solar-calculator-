@@ -64,3 +64,22 @@ export function previewSun(lat, lon, date, time) {
   const sunArc = Array.from({ length: 97 }, (_, i) => at(i * 15)).filter(p => p.altitudeDeg > 0);
   return { sunNow: at(hour * 60 + minute), sunArc };
 }
+
+// Map a saved/imported design document (designerStore shape) onto the
+// designer's persisted state shape. Missing settings fall back to defaults.
+export function stateFromDesignDoc(doc, base = DEFAULT_DESIGN) {
+  if (!doc || typeof doc !== "object") return null;
+  const s = doc.settings ?? {};
+  const next = {
+    ...base,
+    house: doc.house ?? base.house,
+    arrays: Array.isArray(doc.arrays) ? doc.arrays : [],
+    panelProdId: s.panelProdId ?? base.panelProdId,
+    rack: s.rack ?? base.rack,
+    balconyTiltDeg: s.balconyTiltDeg ?? base.balconyTiltDeg,
+    lat: s.lat ?? base.lat, lon: s.lon ?? base.lon, psh: s.psh ?? base.psh,
+    usageKwh: s.usageKwh ?? base.usageKwh, rate: s.rate ?? base.rate,
+  };
+  if (typeof s.costPerWatt === "number") next.costPerWatt = s.costPerWatt;
+  return next;
+}
