@@ -74,6 +74,18 @@ p { text-wrap: pretty; }
   gap: 8px; padding: 0 19px; font-size: 14px; font-weight: 600; color: var(--dim);
 }
 .mode-switch button[aria-selected=true] { color: var(--night); }
+.mode-switch:has(button:nth-child(4)) button { white-space: nowrap; }
+.mode-loading { text-align: center; padding: 32px 20px; font-size: 14px; color: var(--gold); }
+.design-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--gold);
+  background: var(--goldSoft); color: var(--goldBright); font-size: 13px;
+}
+.design-note button { border: 0; padding: 0; color: inherit; }
+@media (max-width: 940px) {
+  .worksheet-header:has(.mode-switch button:nth-child(4)) { justify-content: center; }
+  .mode-switch:has(button:nth-child(4)) { width: min(100%, 720px); }
+}
 @media (max-width: 760px) {
   .worksheet-header { justify-content: center; padding-block: 24px; }
   .mode-switch { width: 100%; }
@@ -85,6 +97,13 @@ p { text-wrap: pretty; }
 @media (max-width: 460px) {
   .mode-switch:has(button:nth-child(3)) svg { display: none; }
   .mode-switch:has(button:nth-child(3)) button { font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .mode-switch:has(button:nth-child(4)) svg { display: none; }
+  .mode-switch:has(button:nth-child(4)) button { padding-inline: 0; font-size: clamp(11px, 3.1vw, 13px); }
+}
+@media (max-width: 380px) {
+  .worksheet-header:has(.mode-switch button:nth-child(4)) { padding-inline: 10px; }
 }
 
 /* Controls */
