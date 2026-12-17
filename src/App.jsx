@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { Sun, House, Building2, Plug } from "lucide-react";
+import { lazy, Suspense, useState, useRef } from "react";
+import { Sun, House, Building2, Plug, Boxes } from "lucide-react";
 import { C } from "./data/constants.js";
 import ResidentialCalculator from "./modules/ResidentialCalculator.jsx";
 import CommercialCalculator from "./modules/CommercialCalculator.jsx";
@@ -18,11 +18,13 @@ import { importScenario } from "./hooks/useScenarios.js";
   }
 }
 
+const Designer3D = lazy(() => import("./modules/Designer3D.jsx"));
 const palette = Object.fromEntries(Object.entries(C).map(([key, value]) => [`--${key}`, value]));
 const modes = [
   { id: "residential", label: "Residential", Icon: House, Calculator: ResidentialCalculator },
   { id: "commercial", label: "Commercial", Icon: Building2, Calculator: CommercialCalculator },
   { id: "balcony", label: "Balcony", Icon: Plug, Calculator: BalconyCalculator },
+  { id: "designer", label: "3D Designer", Icon: Boxes, Calculator: Designer3D },
 ];
 
 function ModeSwitch({ mode, setMode }) {
@@ -53,6 +55,16 @@ function ModeSwitch({ mode, setMode }) {
 
 export default function App() {
   const [appMode, setAppMode] = useState("residential");
+  const [visited, setVisited] = useState(() => new Set(["residential"]));
+  const [handoff, setHandoff] = useState(null);
+  const switchMode = (id) => {
+    setVisited((prev) => prev.has(id) ? prev : new Set(prev).add(id));
+    setAppMode(id);
+  };
+  const applyDesign = (d) => {
+    setHandoff({ ...d, nonce: Date.now() });
+    setAppMode("residential");
+  };
 
   // OSM property-type suggestion plumbing: modules report the located address
   // and show a hint banner when OSM tags it as the other mode's type. Manual
@@ -64,9 +76,12 @@ export default function App() {
   const onLocated = (addr) => { lastLocatedAddr.current = addr; };
   const setModeManually = (m) => {
     if (lastLocatedAddr.current) suppressAddress(lastLocatedAddr.current);
-    setAppMode(m);
+    switchMode(m);
   };
-  const moduleProps = { onSwitchMode: setAppMode, onLocated, suppressedAddresses: suppressed, suppressAddress };
+  const moduleProps = {
+    onSwitchMode: switchMode, onLocated, suppressedAddresses: suppressed, suppressAddress,
+    onApplyDesign: applyDesign, handoff,
+  };
 
   return (
     <div className="app-root" style={palette}>
@@ -76,11 +91,13 @@ export default function App() {
         </div>
         <ModeSwitch mode={appMode} setMode={setModeManually} />
       </header>
-      {/* Keep drafts mounted while excluding inactive reports from print. */}
-      {modes.map(({ id, Calculator }) => (
+      {/* Defer the scene until first use, then keep all drafts mounted and hide inactive reports. */}
+      {modes.filter(({ id }) => id !== "designer" || visited.has(id)).map(({ id, label, Calculator }) => (
         <div key={id} role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`}
           style={{ display: appMode === id ? "block" : "none" }}>
-          <Calculator {...moduleProps} />
+          <Suspense fallback={<div className="app-screen mode-loading" role="status">Loading {label}…</div>}>
+            <Calculator {...moduleProps} />
+          </Suspense>
         </div>
       ))}
     </div>

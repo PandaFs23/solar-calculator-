@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { Sun, Zap, DollarSign, Percent, TrendingUp, PlusCircle, BatteryCharging, Loader2, MapPin, Plug, ShieldCheck, Printer, Sliders, Gauge, Trees, Home } from "lucide-react";
+import { Sun, Zap, DollarSign, Percent, TrendingUp, PlusCircle, BatteryCharging, Loader2, MapPin, Plug, ShieldCheck, Printer, Sliders, Gauge, Trees, Home, X } from "lucide-react";
 import {
   ComposedChart, Bar, Line, Area, AreaChart, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid, Legend, ReferenceLine,
@@ -79,7 +79,7 @@ function ConstInput({ label, value, step, min, max, decimals, onChange }) {
   );
 }
 
-export default function ResidentialCalculator({ onSwitchMode, onLocated, suppressedAddresses, suppressAddress }) {
+export default function ResidentialCalculator({ onSwitchMode, onLocated, suppressedAddresses, suppressAddress, handoff }) {
   const [stateSel, setStateSel] = useState("CA");
   const [utilityId, setUtilityId] = useState("sdge");
   const [scheduleId, setScheduleId] = useState("toudr1");
@@ -157,6 +157,24 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
     panelWeightLb: 0,
   });
   const [feasibilityAck, setFeasibilityAck] = useState(false); // warnings ack toggle
+
+  // Only the design's target power transfers; Residential still sizes its own equipment.
+  const [designNote, setDesignNote] = useState(null);
+  const designKw = Number.isFinite(handoff?.kw) && handoff.kw > 0
+    ? Math.min(200, Math.max(0.5, Math.round(handoff.kw * 10) / 10)) : null;
+  const modules = handoff?.panels;
+  useEffect(() => {
+    if (handoff?.nonce == null) return;
+    if (!designKw) { setDesignNote(null); return; }
+    setSizingBasis("power");
+    setTargetKw(designKw);
+    setPanels(null);
+    setViewMode("basic");
+    const count = Number.isInteger(modules) && modules > 0 ? ` · ${modules} module${modules === 1 ? "" : "s"}` : "";
+    setDesignNote(`Applied from 3D design: ${designKw.toFixed(1)} kW${count}`);
+    const timer = setTimeout(() => setDesignNote(null), 8000);
+    return () => clearTimeout(timer);
+  }, [handoff?.nonce, designKw, modules]);
 
   // address lookup
   const [address, setAddress] = useState("");
@@ -1004,7 +1022,8 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
               {sizingBasis === "power" ? (
                 <Field label={`Target system size: ${targetKw.toFixed(1)} kW`}
                   hint={`≈ ${r.sizePower.panels} panels × ${panelW} W · produces ~${fmt(r.sizePower.prod)} kWh/yr · ${fmt(Math.min(r.sizePower.offsetPct, 999))}% offset`}>
-                  <Slider value={targetKw} min={1} max={20} step={0.5} onChange={(v) => { setTargetKw(v); setPanels(null); }} />
+                  <Slider value={targetKw} min={designKw ? 0.5 : 1} max={Math.max(20, designKw ?? 0)} step={designKw ? 0.1 : 0.5}
+                    onChange={(v) => { setTargetKw(v); setPanels(null); }} />
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                     <button onClick={() => { setTargetKw(Math.round(r.sizeEnergy.kw * 2) / 2); setPanels(null); }}
                       style={{ background: "transparent", border: `1px solid ${C.line}`, color: C.dim, borderRadius: 6, minHeight: 40, padding: "8px 14px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
@@ -1100,6 +1119,14 @@ export default function ResidentialCalculator({ onSwitchMode, onLocated, suppres
                 </span>
               </div>
 
+              {designNote && (
+                <div className="design-note">
+                  <span role="status">{designNote}</span>
+                  <button type="button" className="btn btn-ghost" aria-label="Dismiss design note" onClick={() => setDesignNote(null)}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <div style={{ margin: "20px 0 22px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginBottom: 12 }}>
                   <span style={{ fontSize: 15, color: C.dim }}>{hasExisting ? "Combined bill offset" : "Estimated bill offset"}</span>
