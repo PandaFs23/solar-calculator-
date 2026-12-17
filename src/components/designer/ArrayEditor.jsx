@@ -3,7 +3,7 @@ import { Grid2X2, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import Toggle from "../Toggle.jsx";
 import { ALL_PANEL_PRODUCTS } from "../../data/products.js";
 import { PANEL_H_M, PANEL_W_M } from "../../lib/houseGeometry.js";
-import { autoDesign } from "../../lib/autoDesign.js";
+import { autoDesign, autoDesignForOffset } from "../../lib/autoDesign.js";
 
 const PanelOptions = memo(function PanelOptions() {
   return ALL_PANEL_PRODUCTS.map(p => <option key={p.id} value={p.id}>
@@ -60,14 +60,21 @@ function ArrayRow({ placement, kw, selected, select, edit, remove }) {
   </article>;
 }
 
-function AutoFill({ surfaces, panelWatts, lat, lon, update, pickArray }) {
+function AutoFill({ surfaces, panelWatts, lat, lon, psh, usageKwh, update, pickArray }) {
+  const [mode, setMode] = useState("kw");
   const [target, setTarget] = useState(6);
   const [note, setNote] = useState("");
   function fill(event) {
     event.preventDefault();
-    const kw = Number(target);
-    if (!(kw > 0)) { setNote("Enter a target above 0 kW."); return; }
-    const plan = autoDesign({ surfaces, targetKw: kw, panelWatts, lat, lon, marginM: 0.25 });
+    const value = Number(target);
+    if (!(value > 0)) { setNote("Enter a target above 0."); return; }
+    let plan;
+    if (mode === "offset") {
+      if (!(usageKwh > 0)) { setNote("Enter your annual kWh under Your usage first."); return; }
+      plan = autoDesignForOffset({ surfaces, usageKwh, offsetPct: value, psh, panelWatts, lat, lon, marginM: 0.25 });
+    } else {
+      plan = autoDesign({ surfaces, targetKw: value, panelWatts, lat, lon, marginM: 0.25 });
+    }
     const arrays = plan.arrays.map(a => ({
       id: `array-${a.surfaceId}`, surfaceId: a.surfaceId, orientation: a.orientation,
       rows: a.rows, cols: a.cols, count: a.count,
@@ -75,23 +82,36 @@ function AutoFill({ surfaces, panelWatts, lat, lon, update, pickArray }) {
     if (!arrays.length) { setNote(plan.notes.join(" · ") || "Nothing fits on the current surfaces."); return; }
     update({ arrays });
     pickArray(arrays[0].id);
-    setNote(plan.remainingKw > 0.001
-      ? `Capacity limited: placed ${plan.achievedKw.toFixed(2)} kW of ${kw} kW across ${arrays.length} surface${arrays.length === 1 ? "" : "s"}.`
-      : `Placed ${plan.panels} panels across ${arrays.length} surface${arrays.length === 1 ? "" : "s"}.`);
+    const spread = `${arrays.length} surface${arrays.length === 1 ? "" : "s"}`;
+    if (mode === "offset") {
+      setNote(plan.remainingKwh > 0.5
+        ? `Capacity limited: ${plan.achievedPct.toFixed(0)}% of a ${value}% target covered with ${plan.panels} panels across ${spread}.`
+        : `Covers ${Math.round(plan.achievedPct)}% of annual use with ${plan.panels} panels across ${spread}.`);
+    } else {
+      setNote(plan.remainingKw > 0.001
+        ? `Capacity limited: placed ${plan.achievedKw.toFixed(2)} kW of ${value} kW across ${spread}.`
+        : `Placed ${plan.panels} panels across ${spread}.`);
+    }
   }
+  const offset = mode === "offset";
   return <form className="ds-autofill" onSubmit={fill}>
-    <label htmlFor="ds-autofill-target">Auto-fill to a target system size</label>
+    <div className="ds-autofill-modes" role="group" aria-label="Auto-fill target type">
+      <button type="button" aria-pressed={!offset} onClick={() => { setMode("kw"); setTarget(6); }}>System size (kW)</button>
+      <button type="button" aria-pressed={offset} onClick={() => { setMode("offset"); setTarget(100); }}>Offset of usage (%)</button>
+    </div>
+    <label htmlFor="ds-autofill-target">{offset ? "Cover this share of your annual electricity use" : "Auto-fill to a target system size"}</label>
     <div className="ds-autofill-row">
-      <input id="ds-autofill-target" className="control mono" type="number" inputMode="decimal" min="0.1" max="500" step="0.1"
+      <input id="ds-autofill-target" className="control mono" type="number" inputMode="decimal"
+        min={offset ? 1 : 0.1} max={offset ? 1000 : 500} step="any"
         value={target} onChange={e => setTarget(e.target.value)} />
-      <span className="mono">kW</span>
+      <span className="mono">{offset ? "%" : "kW"}</span>
       <button className="btn" type="submit"><Sparkles size={15} aria-hidden="true" /> Fill best surfaces</button>
     </div>
     {note && <p className="ds-note" role="status">{note}</p>}
   </form>;
 }
 
-export default function ArrayEditor({ placements, sceneArrays, selectedId, panel, pickArray, update, surfaces = [], lat, lon }) {
+export default function ArrayEditor({ placements, sceneArrays, selectedId, panel, pickArray, update, surfaces = [], lat, lon, psh, usageKwh }) {
   const arrays = placements.map(p => p.array);
   function edit(target, change) {
     // Any manual grid/orientation edit drops an auto-fill count cap.
@@ -107,7 +127,7 @@ export default function ArrayEditor({ placements, sceneArrays, selectedId, panel
       </select>
     </label>
     <p className="ds-note">{panel.watts} W per panel. All models use a typical {PANEL_W_M} × {PANEL_H_M} m footprint for placement.</p>
-    <AutoFill surfaces={surfaces} panelWatts={panel.watts} lat={lat} lon={lon} update={update} pickArray={pickArray} />
+    <AutoFill surfaces={surfaces} panelWatts={panel.watts} lat={lat} lon={lon} psh={psh} usageKwh={usageKwh} update={update} pickArray={pickArray} />
     {!arrays.length ? <p className="ds-hint">Pick a surface on the house or use a button above to fill it with panels.</p>
       : <div className="ds-note">Auto fills the available space. Use − to set a limit and tap the number to return to Auto.</div>}
     {placements.map((placement, i) => <ArrayRow key={placement.array.id} placement={placement} kw={sceneArrays[i].kw}

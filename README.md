@@ -54,7 +54,8 @@ npm run check-scenarios    # scenario schema, share links, store cap
 npm run check-house        # 3D geometry / layout / estimate assertions (35)
 npm run check-designer-store   # saved designs, presets, share links
 npm run check-autodesign   # auto-fill ranking, caps, rows/count contract
-npm run check              # all seven
+npm run check-solar-access # hourly self-shading engine
+npm run check              # all eight
 ```
 Asserts the documented reference scenario and the honest-data invariants (derate applied exactly once, irradiance drives peak sun hours only, blank tracked systems stay inert). Run it with `npm run build` before any commit.
 
@@ -93,7 +94,7 @@ solar-calculator-/
 ### Key Features
 - **Balcony / plug-in solar mode** — size a receptacle-connected plug-in kit against California SB 868 (≤1,200 W AC per dwelling, effective 2027-01-01, sunset 2030-01-01), with a 10-state legality reference, kit presets, mount/facing/shade adjustments, and onsite vs. surplus split. Estimates only; not legal advice
 - **Save & compare scenarios** — snapshot up to three designs and compare them side by side with best-value highlights; share links round-trip through a URL-safe encoded snapshot
-- **3D Designer** — model your own house (gable / hip / shed / flat roof, dimensions, pitch, overhang, front azimuth, optional balcony, ground-mount rack), then place PV arrays on roof faces, walls, the ground rack or the balcony rail. Three.js scene with sun position, shadow, sun-path arc and compass; click a surface to add/select its array. Includes house presets, one-click **auto-fill to a target kW**, saved designs, and a **Send to Residential sizing** handoff
+- **3D Designer** — model your own house (gable / hip / shed / flat roof, dimensions, pitch, overhang, front azimuth, optional balcony, ground-mount rack), then place PV arrays on roof faces, walls, the ground rack or the balcony rail. Three.js scene with sun position, shadow, sun-path arc and compass; click a surface to add/select its array. Includes house presets, one-click **auto-fill to a target kW or % of usage**, **hourly self-shading** (sun-path ray cast against the modeled house), **address lookup + NASA POWER sun data**, saved designs with **share links / JSON export-import**, and a **Send to Residential sizing** handoff
 - **Address lookup** — Geoapify (or keyless Nominatim) geocoding for the exact property
 - **Real irradiance** — NASA POWER monthly climatology sets the peak-sun-hours basis for both the annual total and the month-by-month split, replacing a flat regional guess. On by default; falls back to Open-Meteo, then a regional average, with the active source always labelled
 - **Multi-array support** — track up to 5 existing systems (main roof, garage, a later expansion on a different inverter); their production sums into the offset

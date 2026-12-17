@@ -175,3 +175,10 @@
   .ds-shelf .btn:hover { border-color: var(--gold); }
   .ds-autofill .btn:hover { border-color: var(--gold); color: var(--goldBright); }
 }
+
+.ds-autofill-modes { display: flex; gap: 6px; margin-bottom: 10px; }
+.ds-autofill-modes button {
+  flex: 1; min-height: 36px; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--line);
+  background: transparent; color: var(--dim); font: 600 12px 'Space Grotesk', sans-serif; cursor: pointer;
+}
+.ds-autofill-modes button[aria-pressed=true] { color: var(--goldBright); border-color: var(--gold); background: var(--goldSoft); }

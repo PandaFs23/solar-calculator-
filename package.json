@@ -14,10 +14,11 @@
     "check-feasibility": "node scripts/check-feasibility.mjs",
     "check-balcony": "node scripts/check-balcony.mjs",
     "check-scenarios": "node scripts/check-scenarios.mjs",
-    "check": "npm run check-regression && npm run check-feasibility && npm run check-balcony && npm run check-scenarios && npm run check-house && npm run check-designer-store && npm run check-autodesign",
+    "check": "npm run check-regression && npm run check-feasibility && npm run check-balcony && npm run check-scenarios && npm run check-house && npm run check-designer-store && npm run check-autodesign && npm run check-solar-access",
     "check-house": "node scripts/check-house.mjs",
     "check-designer-store": "node scripts/check-designer-store.mjs",
-    "check-autodesign": "node scripts/check-autodesign.mjs"
+    "check-autodesign": "node scripts/check-autodesign.mjs",
+    "check-solar-access": "node scripts/check-solar-access.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.462.0",
